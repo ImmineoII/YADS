@@ -11,7 +11,7 @@ A new gating check is also added to the aggregate gate job.
 
 **Task / input:** $ARGUMENTS
 
-First, `.claude/scripts/project-info.sh capability ci`: with `none`, do nothing and reply in one line: `github-actions is off (ci: none). To enable it, set it in .project/facts/capabilities.md and run /project-init.` If the command is unknown (an older facts script), behave as today, say once to run `/project-init`, and do not stop.
+First, `.claude/scripts/project-info.sh capability ci`: with `none`, do nothing and reply in one line: `github-actions is off (ci: none). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` If the command is unknown (an older facts script), behave as today, say once to run `/yads:project-init`, and do not stop.
 
 Then read the project facts: `.claude/scripts/project-info.sh get "tooling#GitHub Actions,Versions,Shared tool rules,Docs impact"` (the *GitHub Actions* and *Versions* sections and the shared tool rules), `get git-flow` and `get "layers#Layers and commands,Rules for running"` (running checks), and the layer-skill contract (`get "layer-skill-contract#Capabilities,Branch and commits,Finding and changing,Running tests,Documentation impact,Logging"`; in a worktree also `#Worktrees`). These files run unattended on shared infrastructure and with credentials, so the cost of a wrong edit is larger than in app code: change the least that does the job and prove it with the tool's own check before pushing.
 

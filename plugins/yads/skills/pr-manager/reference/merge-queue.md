@@ -1,6 +1,6 @@
 # Several branches: a merge queue
 
-Read by `pr-manager` when two or more unrelated branches are ready at once: branches the user hands over, fixes of `/debug` or `ci-fix`, dependency updates. **Not for a batch of `/implements`:** its features are already joined on one batch branch, which is delivered as a single branch (`implements/reference/batch-branch.md`).
+Read by `pr-manager` when two or more unrelated branches are ready at once: branches the user hands over, fixes of `/yads:debug` or `ci-fix`, dependency updates. **Not for a batch of `/yads:implements`:** its features are already joined on one batch branch, which is delivered as a single branch (`implements/reference/batch-branch.md`).
 
 Deliver them **one at a time**, never side by side. Each merge moves the integration branch, so every PR still waiting goes stale: its CI result no longer describes what would be merged, and the shared files (history, `backlog.md` and `backlog-done.md`, state) conflict. A CI run started in parallel is thrown away and redone after the rebase.
 

@@ -1,6 +1,6 @@
 # Capabilities
 
-Read by skills through `.claude/scripts/project-info.sh capability <key>`. One `key: value` line per capability; text after the value is a free note (`ci: none (no runners)`). The first choice below is the default. Change a value by hand or with `/project-init`, then re-run `/project-init`: it asks for the facts the change now needs.
+Read by skills through `.claude/scripts/project-info.sh capability <key>`. One `key: value` line per capability; text after the value is a free note (`ci: none (no runners)`). The first choice below is the default. Change a value by hand or with `/yads:project-init`, then re-run `/yads:project-init`: it asks for the facts the change now needs.
 
 Choices:
 

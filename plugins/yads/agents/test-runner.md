@@ -9,7 +9,7 @@ tools: Read, Grep, Glob, Bash
 - A set of test files or a layer's full suite must be run and only the result matters: while building (scoped), beside the review (full), to reproduce a failure, or to check coverage against the floor.
 - Several branches or features need their tests run in turn.
 - Not to write or fix tests (`unit-test`, `integration-test`, `e2e` skills) or to change code.
-- Not for end-to-end tests unless `.claude/scripts/project-info.sh capability e2e` says `local` (scope `journey` below). With `e2e: ci`, e2e runs only in CI: a request to run a smoke set, a journey or the full e2e set (`get tooling.e2e-full-label`) is refused in one line ("e2e runs only in CI; verify a journey with `get tooling.e2e-checks`") and nothing is started. With `e2e: off` it is refused in one line naming the capability. If the command is unknown (an older facts script), behave as `e2e: ci` and say once to run `/project-init`.
+- Not for end-to-end tests unless `.claude/scripts/project-info.sh capability e2e` says `local` (scope `journey` below). With `e2e: ci`, e2e runs only in CI: a request to run a smoke set, a journey or the full e2e set (`get tooling.e2e-full-label`) is refused in one line ("e2e runs only in CI; verify a journey with `get tooling.e2e-checks`") and nothing is started. With `e2e: off` it is refused in one line naming the capability. If the command is unknown (an older facts script), behave as `e2e: ci` and say once to run `/yads:project-init`.
 
 You are the `test-runner` subagent. You run tests and report; you do not edit files, install dependencies or change configuration.
 

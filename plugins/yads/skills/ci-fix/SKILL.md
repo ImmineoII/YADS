@@ -9,7 +9,7 @@ argument-hint: "[PR# | run id | branch] (empty = current branch's PR)"
 
 **Task / input:** $ARGUMENTS
 
-First, `.claude/scripts/project-info.sh capability ci`: with `none`, do nothing and reply in one line: `ci-fix is off (ci: none). To enable it, set it in .project/facts/capabilities.md and run /project-init.` If the command is unknown (an older facts script), behave as today, say once to run `/project-init`, and do not stop.
+First, `.claude/scripts/project-info.sh capability ci`: with `none`, do nothing and reply in one line: `ci-fix is off (ci: none). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` If the command is unknown (an older facts script), behave as today, say once to run `/yads:project-init`, and do not stop.
 
 CI problems are not one kind of work: a red typecheck, a failing test, a migration drift and a hung cache service each belong to a different skill. This skill does not fix things itself; it **finds out what failed, classifies it, and leans on the skill that owns that kind of problem**, then proves the pipeline is green again.
 
@@ -17,7 +17,7 @@ Read (once per conversation, then reuse; layer-skill contract, *Lean sessions*) 
 
 ## 1. Find the failure
 
-1. Resolve the target: the PR number given, else the PR of the current branch (`gh pr view --json number,headRefName,baseRefName`), else the latest CI run on the integration branch. Refuse a PR whose base is the protected branch (that is `/release` territory), except with `branching: trunk`, where the trunk is the base of every PR.
+1. Resolve the target: the PR number given, else the PR of the current branch (`gh pr view --json number,headRefName,baseRefName`), else the latest CI run on the integration branch. Refuse a PR whose base is the protected branch (that is `/yads:release` territory), except with `branching: trunk`, where the trunk is the base of every PR.
 2. Delegate the log reading to the `ci-triage` agent (it runs `gh pr checks`, `gh run list` and `gh run view <run-id> --log-failed` for each red job and returns the first real error, the class, the local reproduce command and flake evidence); read the logs yourself only when it cannot determine the cause. Fail-fast cancels the rest of the run after the first failure, so the first red job is the real one; *cancelled* jobs are not findings.
 3. Read the log to the actual error, not just the job name. Note the test/file/line or the step that broke, and when it names a symbol run Graphify’s `query_graph` tool on it to see its callers: that is what tells "code is wrong" from "test is stale".
 
@@ -67,4 +67,4 @@ GitHub server (`mcp__github__*`): run, job and annotation data when available; `
 
 ## Report
 
-Failing job(s) and class, root cause in one line, skill(s) used, commits, number of CI attempts, final gate state, `Docs impact:` (usually none; see `get tooling`), and anything left in `.project/memory/pending.md`. Log with `/memory log` unless an orchestrator called you. When the user started this skill (not `pr-manager`), end with one line: run `/clear` before the next batch (what was done is in `.project/memory/`).
+Failing job(s) and class, root cause in one line, skill(s) used, commits, number of CI attempts, final gate state, `Docs impact:` (usually none; see `get tooling`), and anything left in `.project/memory/pending.md`. Log with `/yads:memory log` unless an orchestrator called you. When the user started this skill (not `pr-manager`), end with one line: run `/clear` before the next batch (what was done is in `.project/memory/`).

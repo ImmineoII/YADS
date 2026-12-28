@@ -5,12 +5,13 @@ have it built, tested, reviewed and delivered as a pull request, with the projec
 
 | Plugin | What it adds |
 |---|---|
-| `yads` | 26 skills, 11 agents, a guard on Bash commands and an optional commit check |
+| `yads` | 26 skills, 11 agents, a guard on Bash commands (only in repositories set up with `/yads:project-init`) and an optional commit check |
 | `call-inspector` (optional) | A side pane with the skills, tools and agents the session used, and how full the context is |
 
 ## Install
 
-YADS is developed on Linux (WSL included). You need Claude Code, `git` and `bash`, plus the [GitHub CLI](https://cli.github.com) (`gh`), logged in, for
+YADS is developed on Linux (WSL included). You need Claude Code, `git`, `bash` (4.4 or newer for the optional commit check;
+macOS ships 3.2) and `jq` or `node` (the hooks read their input with it), plus the [GitHub CLI](https://cli.github.com) (`gh`), logged in, for
 pull requests and CI.
 
 ```bash

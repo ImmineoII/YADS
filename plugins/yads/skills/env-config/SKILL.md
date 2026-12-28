@@ -17,7 +17,7 @@ Before anything else, read the project facts: `.claude/scripts/project-info.sh g
 
 The manifest, the bring-up script and the generated files as listed in the *Environment and bring-up* section. The manifest is the single source: the example file and the README variables table are generated from it.
 
-With `env: example` (`.claude/scripts/project-info.sh capability env`) there is no manifest and no bring-up script: this skill keeps only the example file, edited by hand with every variable the code reads and no real value, and every step below about the manifest or generated files does not apply. If the command is unknown (an older facts script), behave as today, say once to run `/project-init`, and do not stop.
+With `env: example` (`.claude/scripts/project-info.sh capability env`) there is no manifest and no bring-up script: this skill keeps only the example file, edited by hand with every variable the code reads and no real value, and every step below about the manifest or generated files does not apply. If the command is unknown (an older facts script), behave as today, say once to run `/yads:project-init`, and do not stop.
 
 ## Process
 

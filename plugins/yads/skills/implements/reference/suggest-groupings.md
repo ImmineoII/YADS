@@ -9,7 +9,7 @@ A **group** is one batch: one or more steps, with **one review**. The user can p
    - at most **5 features** in a group; two large features (many criteria, or several apps each) already make a full one;
    - **a feature goes in the group of its unfinished `todo` dependency**, in a later step, and so does a whole chain (F1 → F2 → F3). This comes before the two rules below. Only when they do not fit in one group does the feature go in a later group, marked "after group <X>";
    - prefer features of the same app, layer or theme;
-   - risky or shared-infrastructure features (CI, environment, bring-up, repository settings, the rules of `/implements` itself) are kept apart from application features;
+   - risky or shared-infrastructure features (CI, environment, bring-up, repository settings, the rules of `/yads:implements` itself) are kept apart from application features;
    - **overlap alone never separates two features**, and neither do two schema changes, which can even share a step;
    - **no `todo` feature is left out in silence:** each one that step 1 did not skip is in a group, or is named below the groups with the reason: a dependency, direct or through other features, that is unfinished and not `todo` (`draft`, `blocked`, being built by another run), or a circle of dependencies. The `todo` rows that step 1 skipped are named there too (open PR, batch already started).
 

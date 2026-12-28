@@ -53,13 +53,24 @@ export function parseRouting(text: string): RoutingTable {
   return { rows, problems }
 }
 
+/** Prefix of the `yads` plugin's agents; the table template names them without it. */
+const YADS_PREFIX = 'yads:'
+
+/** The row type that covers a spawned type: its own, else for a `yads` agent the same name without the prefix. */
+export function rowTypeFor(rows: { has(type: string): boolean }, type: string): string | undefined {
+  if (rows.has(type)) return type
+  const bare = type.startsWith(YADS_PREFIX) ? type.slice(YADS_PREFIX.length) : undefined
+  return bare !== undefined && rows.has(bare) ? bare : undefined
+}
+
 /** What the table fills for a spawn: only a field the spawn leaves unset, only for a plain `agent` start. */
 export function routeFor(
   table: RoutingTable,
   spawn: { subagentType?: string; model?: string; effort?: string | number; fork?: boolean; isTeammate?: boolean; workflow?: unknown }
 ): Route {
   if (spawn.fork || spawn.isTeammate || spawn.workflow) return {}
-  const row = table.rows.get(spawn.subagentType || 'general-purpose')
+  const type = rowTypeFor(table.rows, spawn.subagentType || 'general-purpose')
+  const row = type === undefined ? undefined : table.rows.get(type)
   if (!row) return {}
   return {
     ...(row.model && !spawn.model ? { model: row.model } : {}),

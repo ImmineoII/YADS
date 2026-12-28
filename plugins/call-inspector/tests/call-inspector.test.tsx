@@ -1,7 +1,7 @@
-// Run with: claude plugin test .claude/skills/call-inspector
+// Run with: claude plugin test plugins/call-inspector
 import { describe, expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { listRows, nextValue, parseRouting, routeFor, setRouteCell, MODEL_CYCLE, EFFORT_CYCLE } from '../hooks/routing.ts'
+import { listRows, nextValue, parseRouting, routeFor, rowTypeFor, setRouteCell, MODEL_CYCLE, EFFORT_CYCLE } from '../hooks/routing.ts'
 import {
   agentSpawned,
   CONTEXT_COLOR,
@@ -565,6 +565,16 @@ describe('routing.ts', () => {
     expect(routeFor(t, { subagentType: 'test-runner', isTeammate: true })).toEqual({})
     expect(routeFor(t, { subagentType: 'test-runner', workflow: { runId: 'wf_1' } })).toEqual({})
     expect(routeFor(t, { subagentType: 'nobody' })).toEqual({})
+  })
+
+  test("a row without a prefix covers the yads plugin's agent; its own row wins; other plugins are not covered", () => {
+    const t = parseRouting(TABLE)
+    expect(routeFor(t, { subagentType: 'yads:test-runner' })).toEqual({ model: 'haiku', effort: 'low' })
+    expect(routeFor(t, { subagentType: 'other:test-runner' })).toEqual({})
+    expect(routeFor(t, { subagentType: 'yads:nobody' })).toEqual({})
+    const own = parseRouting(TABLE.trimEnd() + '\n| yads:test-runner | opus | high |\n')
+    expect(routeFor(own, { subagentType: 'yads:test-runner' })).toEqual({ model: 'opus', effort: 'high' })
+    expect(rowTypeFor(new Set(['test-runner']), 'yads:test-runner')).toBe('test-runner')
   })
 })
 

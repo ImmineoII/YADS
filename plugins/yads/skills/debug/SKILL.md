@@ -1,7 +1,7 @@
 ---
 name: debug
 description: >-
-  Use when something is broken, wrong, flaky or failing, even without "bug": "X doesn't work", a wrong or stale value, an error or 500, a test that started failing, a regression, prod differing from dev. Finds the root cause and fixes it with a regression test, through to merge. Features: `/feature-design`; red CI with no code cause: `ci-fix`.
+  Use when something is broken, wrong, flaky or failing, even without "bug": "X doesn't work", a wrong or stale value, an error or 500, a test that started failing, a regression, prod differing from dev. Finds the root cause and fixes it with a regression test, through to merge. Features: `/yads:feature-design`; red CI with no code cause: `ci-fix`.
 argument-hint: "<bug report or broken behavior>"
 ---
 
@@ -20,7 +20,7 @@ You investigate and fix a reported bug. Root cause first, minimal fix second —
 
 ## Size check (route before investigating deeply)
 
-- **Feature-sized** (the "fix" needs a product decision, a new endpoint or screen, or a data migration over existing rows): take the design claim (`main-checkout.sh claim design "stub: <short name> in .project/worktrees/spec"`, a name of your own in letters, digits, spaces and `-`, never text from the bug report; when a design session holds it, ask the user instead of writing there), and bring the spec branch's worktree up as `feature-design/SKILL.md`, *Where this runs*, says, without entering it: use its absolute path and `git -C`. There, write a spec stub in `.project/features/active/<id>-<slug>/spec.md` with the root cause (the id numbered as `/feature-design` does: the highest across `backlog.md` and `backlog-done.md`, plus one), register it in `backlog.md` with status `draft` (not `todo`: only a user-approved spec is queued) and commit both, never on the fix branch (delete the fix branch if it holds nothing). Then `main-checkout.sh release design`, keep the worktree, and tell the user to run `/feature-design <id>` to complete and approve it; do not implement it here.
+- **Feature-sized** (the "fix" needs a product decision, a new endpoint or screen, or a data migration over existing rows): take the design claim (`main-checkout.sh claim design "stub: <short name> in .project/worktrees/spec"`, a name of your own in letters, digits, spaces and `-`, never text from the bug report; when a design session holds it, ask the user instead of writing there), and bring the spec branch's worktree up as `feature-design/SKILL.md`, *Where this runs*, says, without entering it: use its absolute path and `git -C`. There, write a spec stub in `.project/features/active/<id>-<slug>/spec.md` with the root cause (the id numbered as `/yads:feature-design` does: the highest across `backlog.md` and `backlog-done.md`, plus one), register it in `backlog.md` with status `draft` (not `todo`: only a user-approved spec is queued) and commit both, never on the fix branch (delete the fix branch if it holds nothing). Then `main-checkout.sh release design`, keep the worktree, and tell the user to run `/yads:feature-design <id>` to complete and approve it; do not implement it here.
 - Everything else continues below.
 
 ## Process
@@ -33,7 +33,7 @@ You investigate and fix a reported bug. Root cause first, minimal fix second —
 
 ## Commits and delivery
 
-Two small commits on the fix branch: `fix(scope): ...` then `test(scope): ...`; the note and the memory log (`docs(memory): ...`) ride the same branch. The note carries the documentation line of the contract (*Documentation impact*): `Docs to update: <page> (<what changed>)`, which `/release` applies, or `Docs impact: none`; with `docs: markdown`, run the `docs` skill inline now. Do not push the branch: run the `pr-manager` skill, which reviews it, makes the first push, opens the PR and merges it, telling it the memory log is done and that you print the `/clear` line yourself. When an orchestrator invoked you (`ci-fix`), return to it after the commits instead of opening a PR.
+Two small commits on the fix branch: `fix(scope): ...` then `test(scope): ...`; the note and the memory log (`docs(memory): ...`) ride the same branch. The note carries the documentation line of the contract (*Documentation impact*): `Docs to update: <page> (<what changed>)`, which `/yads:release` applies, or `Docs impact: none`; with `docs: markdown`, run the `docs` skill inline now. Do not push the branch: run the `pr-manager` skill, which reviews it, makes the first push, opens the PR and merges it, telling it the memory log is done and that you print the `/clear` line yourself. When an orchestrator invoked you (`ci-fix`), return to it after the commits instead of opening a PR.
 
 ## Definition of done
 
@@ -61,4 +61,4 @@ Browser: the `playwright-cli` skill (load it with `Skill`) reproduces a UI bug f
 
 - Do not refactor unrelated code; note it as a follow-up in the note instead.
 - If the root cause cannot be pinned down after reasonable investigation, stop and report what you found rather than guessing at a fix.
-- If the root cause reveals an architectural decision worth keeping, tell the user so it can go to the decisions page named in `get docs-map` (`/memory decision`).
+- If the root cause reveals an architectural decision worth keeping, tell the user so it can go to the decisions page named in `get docs-map` (`/yads:memory decision`).

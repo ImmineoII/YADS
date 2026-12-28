@@ -1,6 +1,6 @@
 ---
 name: decisions
-description: Standing architectural/process decisions that still apply — read before changing the areas they cover. Add via `/memory decision`.
+description: Standing architectural/process decisions that still apply — read before changing the areas they cover. Add via `/yads:memory decision`.
 metadata:
   type: project
 ---

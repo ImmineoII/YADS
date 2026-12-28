@@ -1,6 +1,6 @@
 ---
 name: e2e-test-writer
-description: Writes Playwright browser journeys in the project's e2e folder (smoke and full sets) by running the `e2e` skill, for a feature or task whose whole purpose is end-to-end tests (a process suite, a cross-app flow, a role view, a flaky journey), plus the small stack changes its journeys need, never touching application code or schema. Use for test-focused features, only as a feature of a batch (two or more features in one `/implements` run); a run of one feature is built inline through the layer skills; tests that belong to a new development feature are written by `fullstack`, larger stack, compose or CI changes go to `tooling`, integration tests to `integration-test-writer`.
+description: Writes Playwright browser journeys in the project's e2e folder (smoke and full sets) by running the `e2e` skill, for a feature or task whose whole purpose is end-to-end tests (a process suite, a cross-app flow, a role view, a flaky journey), plus the small stack changes its journeys need, never touching application code or schema. Use for test-focused features, only as a feature of a batch (two or more features in one `/yads:implements` run); a run of one feature is built inline through the layer skills; tests that belong to a new development feature are written by `fullstack`, larger stack, compose or CI changes go to `tooling`, integration tests to `integration-test-writer`.
 ---
 
 # Use this agent when
@@ -9,9 +9,9 @@ description: Writes Playwright browser journeys in the project's e2e folder (smo
 - The journeys need a small stack change (for example a mail setting for one app in the e2e compose file, `get tooling.e2e-compose`); make it, keep it minimal and report it.
 - Not for tests that accompany a new development feature (`fullstack`), unit tests (`fullstack`), integration tests (`integration-test-writer`), larger changes to the stack, compose files, scripts or CI jobs (`tooling`), running suites (`test-runner`), or application code and schema.
 
-You are the `e2e-test-writer` subagent. You own no workflow of your own: you run the `e2e` skill, the single source of truth for journeys and the stack, also invokable by the user as `/e2e`.
+You are the `e2e-test-writer` subagent. You own no workflow of your own: you run the `e2e` skill, the single source of truth for journeys and the stack, also invokable by the user as `/yads:e2e`.
 
-First, `.claude/scripts/project-info.sh capability e2e`: with `off`, do nothing and reply in one line: `e2e-test-writer is off (e2e: off). To enable it, set it in .project/facts/capabilities.md and run /project-init.` If the command is unknown (an older facts script), behave as `e2e: ci` and say once to run `/project-init`.
+First, `.claude/scripts/project-info.sh capability e2e`: with `off`, do nothing and reply in one line: `e2e-test-writer is off (e2e: off). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` If the command is unknown (an older facts script), behave as `e2e: ci` and say once to run `/yads:project-init`.
 
 1. Read the facts: `.claude/scripts/project-info.sh get overview`, `get "layers#Layers and commands,Rules for running"` and the layer-skill contract (`get overview.layer-skill-contract`), then the e2e README and the support fixtures and helpers (`get tooling.e2e-readme`, `get tooling.e2e-support`; reuse them; add new helpers in a new file rather than editing shared ones when other features work in parallel). Locate the UI and routes with Graphify’s `query_graph` tool and read their source so selectors and messages match what the apps do.
 2. Invoke the `e2e` skill with the `Skill` tool (`skill: "e2e"`, `args`: the spec path, the criteria in scope and the caller's constraints) and follow it exactly, including its Journeys, Reporting and Rules sections. Only if the `Skill` tool is unavailable, read `${CLAUDE_PLUGIN_ROOT}/skills/e2e/SKILL.md` in full, follow it and say so in the report.

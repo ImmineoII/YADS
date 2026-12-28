@@ -13,10 +13,10 @@ Everything here is reading: write nothing, not even the claim, until the plan is
 1. **Which features can be built.** Judge every selected feature:
    - Its row is not `todo` (`draft`, `blocked`, `in-progress` with no batch record): not built, its state goes in the report.
    - Each id in `Depends` is looked up as `implements` Phase A step 1 says. "Not in parallel with F<n>" is **not** a dependency: it is judged as overlap (point 3).
-   - It depends on an unfinished feature that is **not selected and has no open PR**: not built. The report names the missing feature and gives the `/implements` command that includes it when it is `todo`, or its state otherwise.
+   - It depends on an unfinished feature that is **not selected and has no open PR**: not built. The report names the missing feature and gives the `/yads:implements` command that includes it when it is `todo`, or its state otherwise.
    - It depends on a feature that is not selected and **has an open PR**: when that PR's branch is the run base (`SKILL.md`, *The run base*), the dependency counts as finished. Otherwise it is built in step 1 on that PR's branch and delivered alone after the batch (`batch-branch.md`, *What joins*). When it also depends on a feature of this batch, no branch holds both: not built in this run.
    - It depends on a feature that is not built, or that is delivered alone: not built in this run either, with that reason.
-   - **A circle** in the dependencies stops the run: name its ids, write nothing, and point to `/feature-design`.
+   - **A circle** in the dependencies stops the run: name its ids, write nothing, and point to `/yads:feature-design`.
 
    The features that are left form one batch, whatever their number. One feature left is a run of one feature.
 2. **What each one changes.** From the spec's Architecture section: the files and modules it names, the schema changes (which database, which tables and enums), whether it changes shared infrastructure (CI, environment, bring-up). When a spec names an area and not its files, look the files up (Graphify's `query_graph` tool, or a search).
@@ -58,7 +58,7 @@ Every feature of a batch is built by a build subagent, also when it is alone in 
 - `fullstack`: application features (runs the `db`, `backend` and `frontend` skills the spec needs, in order).
 - `tooling`: CI, container, environment and e2e-stack features (runs `github-actions`, `docker`, `env-config` and `e2e`).
 - `integration-test-writer`: a feature that is about integration tests. `e2e-test-writer`: a feature that is about e2e journeys. They run the `integration-test` and `e2e` skills. Tests that belong to a new development feature are written by `fullstack` with the layer, so Phase B never spawns these two for gap-filling. A test feature that also needs a small stack change goes to `e2e-test-writer` alone; for a larger stack change, `tooling` builds that part first and `e2e-test-writer` works in the same worktree after it, never both at once.
-- `mod-author`: Claude Code mods under `.claude/skills/<mod>/`.
+- `mod-author`: Claude Code mods, under `.claude/skills/<mod>/` or in a plugin folder.
 - `general-purpose`: otherwise.
 
 **Each prompt** is self-contained and:

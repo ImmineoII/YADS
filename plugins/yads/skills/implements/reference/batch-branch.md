@@ -137,7 +137,7 @@ The sections *A stuck feature*, *A feature that goes on late*, *A dev database a
 
 ## Hold the batch
 
-Let the build subagents that are running finish and commit in their own worktrees; join nothing more. Commit what is finished (including `in-progress` for the features in the index) on the batch branch, set the record to `held` with the reason, the current step and the last finished action, put the main checkout back if it is borrowed, and release the `implement` claim. While the batch branch does not exist yet, there is nothing to commit: the record alone holds the state. Nothing more is pushed and nothing is merged. Every branch and worktree is kept, and the features stay `in-progress`. The report gives the command that resumes: `/implements <ids of the batch>`.
+Let the build subagents that are running finish and commit in their own worktrees; join nothing more. Commit what is finished (including `in-progress` for the features in the index) on the batch branch, set the record to `held` with the reason, the current step and the last finished action, put the main checkout back if it is borrowed, and release the `implement` claim. While the batch branch does not exist yet, there is nothing to commit: the record alone holds the state. Nothing more is pushed and nothing is merged. Every branch and worktree is kept, and the features stay `in-progress`. The report gives the command that resumes: `/yads:implements <ids of the batch>`.
 
 ## Resume
 

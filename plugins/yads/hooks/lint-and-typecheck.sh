@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PostToolUse hook (Edit|Write): runs the edit checks of .project/facts/checks.tsv for the edited file. The project
 # checks (the type check) wait for the commit when the commit check is active, and run here too when it is not.
-# Registered by the exported plugin (scripts/export-plugin.sh); this repository's settings.json does not use it.
+# Registered by the plugin's hooks.json.
 # The table and its rules live in checks-table.sh, shared with check-files.sh (after a patch) and check-commit.sh.
 set -uo pipefail
 

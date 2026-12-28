@@ -1,6 +1,6 @@
 # Tools and MCP servers
 
-No skill requires any of these: each uses a tool when it is in the session and falls back otherwise. `/project-init` offers each one, installs what the user accepts (one approval per command), and records the result in `integrations.md` (*Optional tools (MCP)*, *MCP servers*).
+No skill requires any of these: each uses a tool when it is in the session and falls back otherwise. `/yads:project-init` offers each one, installs what the user accepts (one approval per command), and records the result in `integrations.md` (*Optional tools (MCP)*, *MCP servers*).
 
 **Only what the capabilities use.** Do not offer the docs connector unless `docs: hosted`, the design artifacts unless `design: artifacts`, or a browser tool for journeys with `e2e: off` and no UI layer.
 

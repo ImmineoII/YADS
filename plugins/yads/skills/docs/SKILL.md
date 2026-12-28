@@ -9,7 +9,7 @@ argument-hint: "<what to document>"
 
 Hosted pages are written once per release, from the `Docs to update:` lines each merged piece of work left (layer-skill contract, *Documentation impact*); pages in the repository are written with the change. The user can ask for a page at any time. Code, requirements and feature status are not documentation: they live in `.project/`.
 
-**Capability.** `.claude/scripts/project-info.sh capability docs`: with `none`, do nothing and reply in one line: `docs is off (docs: none). To enable it, set it in .project/facts/capabilities.md and run /project-init.` With `markdown`, the docs tool below is the repository folder `get integrations.docs-dir`: edit the pages `docs-map` names with `Edit` and `Write`, with no page ids or registry, never touch `pending.md` for it, and leave the files to the caller to commit on the working branch. If the command is unknown (an older facts script), behave as today, say once to run `/project-init`, and do not stop.
+**Capability.** `.claude/scripts/project-info.sh capability docs`: with `none`, do nothing and reply in one line: `docs is off (docs: none). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` With `markdown`, the docs tool below is the repository folder `get integrations.docs-dir`: edit the pages `docs-map` names with `Edit` and `Write`, with no page ids or registry, never touch `pending.md` for it, and leave the files to the caller to commit on the working branch. If the command is unknown (an older facts script), behave as today, say once to run `/yads:project-init`, and do not stop.
 
 **Task / input:** $ARGUMENTS
 
@@ -24,7 +24,7 @@ You write and maintain human-readable documentation in the project's docs tool: 
 The user will provide one of:
 - A documentation request ("write a guide for setting up local dev")
 - A documentation page URL to update ("update the architecture page to reflect the new auth flow")
-- The pages owed ("write the owed pages", or the list `/release` gives through the `docs-writer` agent): the `Docs to update:` lines found with `git grep -n 'Docs to update:' -- .project/features .project/work .project/memory/history.md`. Work page by page, verify each claim against the code first, and replace each line that is done by `Docs updated: <URLs>`
+- The pages owed ("write the owed pages", or the list `/yads:release` gives through the `docs-writer` agent): the `Docs to update:` lines found with `git grep -n 'Docs to update:' -- .project/features .project/work .project/memory/history.md`. Work page by page, verify each claim against the code first, and replace each line that is done by `Docs updated: <URLs>`
 - A PR number or a branch, open or merged (`docs PR #<n>`, `docs <branch>`), from the user: read `reference/pr-mode.md` and follow it
 - With `docs: markdown`, a trigger from `implements`, `debug` or `pr-manager`: the files changed, the commits made and the spec path
 

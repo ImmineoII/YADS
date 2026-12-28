@@ -66,11 +66,11 @@ live 61k (top bar) · breakdown ~70.0k / 200k
 
 ## Model routing
 
-`.project/facts/model-routing.md` has a Claude routing table, `Agent type | Model | Effort`, one row per agent type; every row starts as `default` / `default`, which changes nothing. When a subagent starts as a plain `agent` and its row names a model (`haiku`, `sonnet`, `opus`, `fable`) and/or an effort (`low`, `medium`, `high`, `xhigh`, `max`), the mod fills that field if the spawn did not set it; a model or effort the spawn names always wins, forks, teammates, workflow agents and types with no row are untouched, and a spawn is never blocked. The file is read at every spawn, so an edit applies to the next one. A bad row (unknown value) or an unreadable table is ignored with one notice per session. The model is filled in the `agent.spawn` hook; effort is not a field of that event, so it is filled on the Agent tool call (`tool.call`) from the same table. Only the agent type, start kind, model and effort are used; no prompt text is kept for routing. `/calls` shows model, effort and `routed` on each spawn.
+`.project/facts/model-routing.md` has a Claude routing table, `Agent type | Model | Effort`, one row per agent type (a row such as `ci-triage` also covers `yads:ci-triage`, the `yads` plugin's agent, unless that has a row of its own with a value); every row starts as `default` / `default`, which changes nothing. When a subagent starts as a plain `agent` and its row names a model (`haiku`, `sonnet`, `opus`, `fable`) and/or an effort (`low`, `medium`, `high`, `xhigh`, `max`), the mod fills that field if the spawn did not set it; a model or effort the spawn names always wins, forks, teammates, workflow agents and types with no row are untouched, and a spawn is never blocked. The file is read at every spawn, so an edit applies to the next one. A bad row (unknown value) or an unreadable table is ignored with one notice per session. The model is filled in the `agent.spawn` hook; effort is not a field of that event, so it is filled on the Agent tool call (`tool.call`) from the same table. Only the agent type, start kind, model and effort are used; no prompt text is kept for routing. `/calls` shows model, effort and `routed` on each spawn.
 
 ## Agents model view
 
-The `agents model` button replaces the lists with one row per agent type: every row of the routing table in file order, then any agent type spawned this session that has no row (`default` / `default`). The context bar and header stay. Each row has two buttons, `model <value>` and `effort <value>`:
+The `agents model` button replaces the lists with one row per agent type: every row of the routing table in file order, then any agent type spawned this session that no row covers (`default` / `default`). The context bar and header stay. Each row has two buttons, `model <value>` and `effort <value>`:
 
 ```
 Agents model  ×4
@@ -89,12 +89,12 @@ press a value to cycle it · applies to the next spawn
 
 ## Options
 
-`pluginConfigs["call-inspector@skills-dir"].options`: `columns` (56), `maxEntries` (200 entries kept in each of the four lists, oldest dropped first), `openOnStart` (false).
+`pluginConfigs["call-inspector@yads"].options`: `columns` (56), `maxEntries` (200 entries kept in each of the four lists, oldest dropped first), `openOnStart` (false).
 
 ## Tests
 
 ```sh
-claude plugin test .claude/skills/call-inspector
+claude plugin test plugins/call-inspector
 ```
 
-Needs Claude Code 2.1.287+ (`skill.prompt`, `agent.spawn` and `tool.call` events). It is auto-loaded in a trusted project as `call-inspector@skills-dir`, or run once with `claude --plugin-dir .claude/skills/call-inspector`.
+Needs Claude Code 2.1.287+ (`skill.prompt`, `agent.spawn` and `tool.call` events). To try it for one session from a clone: `claude --plugin-dir plugins/call-inspector`.

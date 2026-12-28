@@ -1,7 +1,7 @@
 ---
 name: release
 description: >-
-  Reviews and prepares promotion of the integration branch to the protected branch: go or no-go, changelog, operator checklist, rollback plan. Invoked as `/release` before promoting or deploying, for "what is going out?", release or rollback notes, or a post-deploy smoke checklist. Promotion stays manual.
+  Reviews and prepares promotion of the integration branch to the protected branch: go or no-go, changelog, operator checklist, rollback plan. Invoked as `/yads:release` before promoting or deploying, for "what is going out?", release or rollback notes, or a post-deploy smoke checklist. Promotion stays manual.
 argument-hint: "[PR#] [quick]"
 disable-model-invocation: true
 ---
@@ -10,9 +10,9 @@ disable-model-invocation: true
 
 **Task / input:** $ARGUMENTS
 
-**Capabilities.** `.claude/scripts/project-info.sh capability release`: with `off`, do nothing and reply in one line: `release is off (release: off). To enable it, set it in .project/facts/capabilities.md and run /project-init.` Also read `capability ci` and `capability branching`. If the command is unknown (an older facts script), behave as today, say once to run `/project-init`, and do not stop.
+**Capabilities.** `.claude/scripts/project-info.sh capability release`: with `off`, do nothing and reply in one line: `release is off (release: off). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` Also read `capability ci` and `capability branching`. If the command is unknown (an older facts script), behave as today, say once to run `/yads:project-init`, and do not stop.
 
-Promotion is manual and never part of `/implements`. This skill does two things in order: **A. review** (the gate) and **B. prepare** (documentation, versions and the paperwork); the user merges, tags and deploys. Per-feature branches already got diff-scoped reviews through `pr-manager`, before their PR opened (code plus applicable security, privacy and contract checks). Phase A is the one full pass over everything about to reach the protected branch, where drift between features that each looked fine on their own shows up. It runs on the range `origin/<protected>...origin/<integration>`, before the promotion PR exists or while it is open, and Claude does all of it.
+Promotion is manual and never part of `/yads:implements`. This skill does two things in order: **A. review** (the gate) and **B. prepare** (documentation, versions and the paperwork); the user merges, tags and deploys. Per-feature branches already got diff-scoped reviews through `pr-manager`, before their PR opened (code plus applicable security, privacy and contract checks). Phase A is the one full pass over everything about to reach the protected branch, where drift between features that each looked fine on their own shows up. It runs on the range `origin/<protected>...origin/<integration>`, before the promotion PR exists or while it is open, and Claude does all of it.
 
 Read `.claude/scripts/project-info.sh get git-flow` and `get release` first.
 
@@ -20,7 +20,7 @@ Read `.claude/scripts/project-info.sh get git-flow` and `get release` first.
 
 ### Quick mode (urgent fix, `quick` argument)
 
-For a hotfix that must reach the protected branch fast: the fix still goes through its own PR into the integration branch first (`/debug`), then the user opens the promotion PR. In quick mode run only steps 1–3, a security review of the diff **since the last release tag** (not the whole integration branch), and step 7 for the migrations and environment lines; skip the full code review and the contract check unless the range touches routes or shared types. Say plainly in the verdict that this was a quick review, which full steps were not run, and whether unrelated integration-branch changes are riding along (say what they are so the user can decide to wait).
+For a hotfix that must reach the protected branch fast: the fix still goes through its own PR into the integration branch first (`/yads:debug`), then the user opens the promotion PR. In quick mode run only steps 1–3, a security review of the diff **since the last release tag** (not the whole integration branch), and step 7 for the migrations and environment lines; skip the full code review and the contract check unless the range touches routes or shared types. Say plainly in the verdict that this was a quick review, which full steps were not run, and whether unrelated integration-branch changes are riding along (say what they are so the user can decide to wait).
 
 ### Steps
 

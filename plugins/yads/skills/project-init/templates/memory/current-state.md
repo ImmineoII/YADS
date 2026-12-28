@@ -5,11 +5,11 @@ metadata:
   type: project
 ---
 
-**Last updated:** {{date}} (`.project/` set up with `/project-init`)
+**Last updated:** {{date}} (`.project/` set up with `/yads:project-init`)
 
 ## Delivery
 
-- Nothing released yet. The first feature comes from `/feature-design`.
+- Nothing released yet. The first feature comes from `/yads:feature-design`.
 
 ## Open risks
 

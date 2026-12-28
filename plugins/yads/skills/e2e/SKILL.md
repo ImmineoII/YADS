@@ -7,7 +7,7 @@ argument-hint: "<journey to test, or e2e stack change>"
 
 # End-to-end: journeys and stack
 
-**Capability.** `.claude/scripts/project-info.sh capability e2e`: with `off`, do nothing and reply in one line: `e2e is off (e2e: off). To enable it, set it in .project/facts/capabilities.md and run /project-init.` If the command is unknown (an older facts script), behave as `e2e: ci`, say once to run `/project-init`, and do not stop.
+**Capability.** `.claude/scripts/project-info.sh capability e2e`: with `off`, do nothing and reply in one line: `e2e is off (e2e: off). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` If the command is unknown (an older facts script), behave as `e2e: ci`, say once to run `/yads:project-init`, and do not stop.
 
 **With `e2e: local`**, journeys run on this machine, because the project cannot run them in CI: the `test-runner` agent (`scope: journey`) runs them with `get tooling.e2e-local-command` and reports the result. Wherever this skill says "proved in CI" or "never start the stack", read "run locally through `test-runner`"; a failing journey is reproduced with the same command instead of being read from CI evidence, and `result.md` records "run locally".
 

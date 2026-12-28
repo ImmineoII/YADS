@@ -1,6 +1,6 @@
 # Facts catalog
 
-What each `.project/facts/` file holds, who reads it, and what `/project-init` must ask or detect to write it. Skills read facts as `key: value` lines (`get <file>.<key>`) and as sections (`get "<file>#<words>"`: every heading containing one of the words), so **the key names and the heading words below are a contract**: keep them exactly; the text under them is free. `project-info.sh requirements` lists what the installed skills actually read and is the final check; when it names something this catalog lacks, the skills changed and this catalog should follow.
+What each `.project/facts/` file holds, who reads it, and what `/yads:project-init` must ask or detect to write it. Skills read facts as `key: value` lines (`get <file>.<key>`) and as sections (`get "<file>#<words>"`: every heading containing one of the words), so **the key names and the heading words below are a contract**: keep them exactly; the text under them is free. `project-info.sh requirements` lists what the installed skills actually read and is the final check; when it names something this catalog lacks, the skills changed and this catalog should follow.
 
 Write paths, commands and names as they are in this repository. A fact its capability disables is not written at all: it reads as `disabled (<capability>: <value>)`, and `capabilities.md` is how a skill tells "not used" from "not set up". A tool no capability covers and the project does not use still gets its key or section, with `none` and one line of why.
 
@@ -57,7 +57,7 @@ Contents: capabilities · overview · layers · checks.tsv · checkout.tsv · gi
 
 ## checkout.tsv (optional)
 
-- **Read by:** `.claude/scripts/main-checkout.sh`, which `/implements` uses to run the checks of a worktree in the main checkout. Without the file, no service is recreated.
+- **Read by:** `.claude/scripts/main-checkout.sh`, which `/yads:implements` uses to run the checks of a worktree in the main checkout. Without the file, no service is recreated.
 - **Needed when** containers mount the main checkout in a way a branch switch breaks: single-file mounts keep the old file, and a folder copied at start (shared code) stays old.
 - **Format:** tab-separated, three columns: `run` + `running`, `sync` or `recreate` + the command, with `{service}`; `health` + a service + the command that succeeds when it answers; `path` + a file, or a folder ending in `/` + the services it concerns.
 - **Detect:** the single-file entries under `volumes:` of the dev compose files. **Ask:** the commands, when there is one.
@@ -65,7 +65,7 @@ Contents: capabilities · overview · layers · checks.tsv · checkout.tsv · gi
 ## git-flow.md
 
 - **Read by:** every skill that commits, `pr-manager`, `implements`, `release`, `debug`, `feature-design`.
-- **Keys:** `protected-branch`, `integration-branch` (the same branch with `branching: trunk`, different with `two-branch`), `ci-gate-check` (the exact name of the required check, only with `ci: github-actions`), `merge-method` (`rebase`, `squash` or `merge`), `branch-feature` (`feat/<id>-<slug>`), `branch-fix`, `branch-chore`, `branch-spec` (where `/feature-design` commits specs), `branch-batch` (optional: the temporary branch that joins the features of one `/implements` run, `<ids>` = their ids joined by `-`; `feat/batch-<ids>` when missing), `branch-run` (optional: the local branch that gathers the groups of one `/implements` run before its single PR, `<id>` = the lowest feature id; `feat/run-<id>` when missing), `commit-format`.
+- **Keys:** `protected-branch`, `integration-branch` (the same branch with `branching: trunk`, different with `two-branch`), `ci-gate-check` (the exact name of the required check, only with `ci: github-actions`), `merge-method` (`rebase`, `squash` or `merge`), `branch-feature` (`feat/<id>-<slug>`), `branch-fix`, `branch-chore`, `branch-spec` (where `/yads:feature-design` commits specs), `branch-batch` (optional: the temporary branch that joins the features of one `/yads:implements` run, `<ids>` = their ids joined by `-`; `feat/batch-<ids>` when missing), `branch-run` (optional: the local branch that gathers the groups of one `/yads:implements` run before its single PR, `<id>` = the lowest feature id; `feat/run-<id>` when missing), `commit-format`.
 - **Sections:** `## Policy` (what skills may push and merge, the spec branch, spec and memory riding on the work's own PR, the urgent-fix path), `## Permissions the local settings need` (the `allow` and `deny` entries for `.claude/settings.local.json`: pushes to the working branches, the test commands, denying pushes to the protected branch, which on a trunk project is the trunk, and reads of `.env` files).
 - **Ask:** the branch names for the `branching` chosen, merge method, branch patterns (offer the defaults above), the gate check name with `ci: github-actions` (detect it from the workflow's aggregate job if there is one).
 

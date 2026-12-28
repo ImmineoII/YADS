@@ -1,6 +1,6 @@
 ---
 name: gotchas
-description: Environment and tooling pitfalls specific to this repo and machine. Add via `/memory gotcha`.
+description: Environment and tooling pitfalls specific to this repo and machine. Add via `/yads:memory gotcha`.
 metadata:
   type: reference
 ---

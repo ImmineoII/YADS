@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # PreToolUse hook (Bash): keeps protected files and the commit check out of reach of a shell command.
+# Acts only in a project set up with YADS (one with a .project/facts/ folder); anywhere else every command runs.
 # Exit 0 lets the command run; exit 2 blocks it and the stderr message goes back to Claude.
 # Refused:
 #   - a command that writes files (sed -i, perl -i, a redirection, tee, a python or node script) and names a protected
@@ -450,6 +451,16 @@ ROOTS="${TOP:-}"
 [[ -z "${CLAUDE_PROJECT_DIR:-}" ]] || ROOTS+=$'\n'"$CLAUDE_PROJECT_DIR"
 ROOTS="${ROOTS#$'\n'}"
 ROOTS="${ROOTS:-$CWD}"
+
+# True when one of the roots has project facts: the plugin may be installed for every project of the user.
+is_set_up() {
+  local root
+  while IFS= read -r root; do
+    [[ ! -d "$root/.project/facts" ]] || return 0
+  done <<<"$ROOTS"
+  return 1
+}
+is_set_up || exit 0
 
 EXPANDED="$STRIPPED"
 [[ "$STRIPPED" != *'$'* ]] || EXPANDED="$(expand_variables "$STRIPPED" "$CWD" <<<"$STRIPPED")"

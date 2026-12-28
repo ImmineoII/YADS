@@ -16,12 +16,12 @@ A question like "what did we do about X, and why?" is answered from `history.md`
 | File | Purpose | Written by |
 |---|---|---|
 | `current-state.md` | Short "where are we now": what is released, work under way outside the backlog, open risks. Read first each session. ≤ ~1,000 tokens — rewrite, don't append, and only when one of these changed. | `refresh` |
-| `deploy-notes.md` | What is still owed for work already merged: the order of a deployment, new variables, what a dev stack needs, checks by hand, questions for the owner. One bullet per feature, newest first. Read by `/release` and before a deployment, not at each session. Created the first time there is something to write. | `log` |
+| `deploy-notes.md` | What is still owed for work already merged: the order of a deployment, new variables, what a dev stack needs, checks by hand, questions for the owner. One bullet per feature, newest first. Read by `/yads:release` and before a deployment, not at each session. Created the first time there is something to write. | `log` |
 | `history.md` | **Newest-first table of everything completed**, one row per piece of work. | `log` |
 | `decisions.md` | Standing architecture/process decisions with their reason. | `decision` |
 | `gotchas.md` | Environment/tooling pitfalls specific to this repo/machine. | `gotcha` |
 | `pending.md` | Actions that could not be done for a technical reason (docs tool unreachable, tool or credential missing, runner down) and must be retried. A list of *blocked chores*, not a backlog of features. | `pending` |
-| `../features/done/` | Finished features: `.project/features/done/<id>-<slug>/` (spec, `result.md` with its follow-ups), moved there by `/implements`. No per-session write-ups. | `/implements` |
+| `../features/done/` | Finished features: `.project/features/done/<id>-<slug>/` (spec, `result.md` with its follow-ups), moved there by `/yads:implements`. No per-session write-ups. | `/yads:implements` |
 | `../README.md` | Index of `.project/` (memory, facts, features). One line per area. | when areas are added |
 
 ## `log` — record completed work (the main mode)
@@ -49,7 +49,7 @@ Append one bullet to `decisions.md` / `gotchas.md`: **bold the rule**, then why 
 - `add`: append one row `| n | date | action (what exactly must be done, where) | blocked by | origin (feature/PR/commit) |`. The action must be executable by someone who wasn't there. No secrets or PII.
 - `done <n>`: after doing it, move the row to the *Done* table with the date; don't delete it silently.
 - `list`: print the open rows.
-- At the start of a session or `/implements` run, open items whose blocker may have cleared are retried first.
+- At the start of a session or `/yads:implements` run, open items whose blocker may have cleared are retried first.
 
 ## `refresh`
 

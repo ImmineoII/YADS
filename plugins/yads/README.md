@@ -5,6 +5,14 @@ docs, project memory), the agents they spawn, two hooks (a guard on Bash command
 `pre-commit`. Nothing in it is specific to a project: each repository describes itself in `.project/facts/`, read by
 the skills through `.claude/scripts/project-info.sh`.
 
+## Requirements
+
+- `git` and `bash`. The commit check needs bash 4.4 or newer; macOS ships 3.2, so run `brew install bash` there.
+- `jq` or `node`, which the hooks use to read their input. With neither, the Bash guard lets every command through and
+  no check runs after an edit.
+
+`/yads:project-init check` reports what is missing.
+
 ## Install
 
 1. `claude plugin marketplace add <URL of this marketplace repository>`
@@ -14,7 +22,8 @@ the skills through `.claude/scripts/project-info.sh`.
    need, writes `.project/` and offers the rules for running the skills as `.claude/CLAUDE.md` and the commit check. `/yads:project-init check` reports what
    is missing.
 
-Skills are listed as `yads:<name>`. The same files also work copied into a repository's `.claude/` folder.
+Skills are listed as `yads:<name>`. The same files also work copied into a repository's `.claude/` folder;
+the commands then have no `yads:` prefix (`/implements`).
 
 ## Commit check
 
@@ -29,7 +38,7 @@ refuses that.
 
 `Edit` and `Write` for single changes and for protected files (`.env`, `.env.*`, `.claude/`, `.github/`, `.githooks/`,
 `.project/facts/`); `sed` or a script for the same change in several places, followed by a look at `git diff`. The
-guard refuses a Bash command that writes files and names a protected one, and a write outside the project, `/tmp/` and
+guard works only in a repository with a `.project/facts/` folder, and refuses a Bash command that writes files and names a protected one, and a write outside the project, `/tmp/` and
 `/dev/`.
 
 A patch of your own goes through `git apply [--check|--stat|--numstat|-v] /tmp/<file>.patch`, alone, for a file in

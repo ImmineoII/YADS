@@ -10,7 +10,7 @@ For a PR that is already open with no review in its description (a review-only r
 
 - **Tooling branch:** every file of `git diff --name-only --no-renames <base>...<head>` is under `.claude/` or `.project/`.
 - **App branch:** any other file, `scripts/`, `.github/` and root files included.
-- **Nothing to review:** the range holds only memory and version commits (*Coverage before merge*), such as the spec branch or the branch `/release` prepares. No reviewer runs; the PR description says so.
+- **Nothing to review:** the range holds only memory and version commits (*Coverage before merge*), such as the spec branch or the branch `/yads:release` prepares. No reviewer runs; the PR description says so.
 
 ## The review
 

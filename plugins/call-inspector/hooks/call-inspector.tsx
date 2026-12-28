@@ -41,7 +41,7 @@ import {
 import type { CallGroup, Caller, Start, ToolCall } from './calls.ts'
 import { compose, matrix } from './composition.ts'
 import type { Composition } from './composition.ts'
-import { routeCycle, ROUTING_FILE, listRows, parseRouting, routeFor, setRouteCell } from './routing.ts'
+import { routeCycle, ROUTING_FILE, listRows, parseRouting, routeFor, rowTypeFor, setRouteCell } from './routing.ts'
 import type { Field, RawRow, RoutingTable } from './routing.ts'
 import {
   EXCERPT_LINES,
@@ -677,7 +677,7 @@ export const register: Register = (on, options) => {
       if (listed) lastRows = listed
       const problem = listed ? undefined : `${ROUTING_FILE} could not be read or has no table`
       const known = new Set(lastRows.map(r => r.type))
-      const spawned = [...new Set(ledger.agents.filter(s => s.start === 'agent').map(s => s.type))].filter(t => !known.has(t))
+      const spawned = [...new Set(ledger.agents.filter(s => s.start === 'agent').map(s => s.type))].filter(t => rowTypeFor(known, t) === undefined)
       const rows: RawRow[] = [...lastRows, ...spawned.map(type => ({ type, model: 'default', effort: 'default' }))]
       const typeW = Math.min(Math.max(10, ...rows.map(r => r.type.length)), Math.max(10, width - 30))
       const value = (type: string, field: Field, v: string) => {

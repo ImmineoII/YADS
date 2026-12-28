@@ -63,7 +63,7 @@ Report: files changed, the finalized request/response shapes (so the `frontend` 
 
 ## Traceability
 
-Report, per acceptance criterion the layer serves: `AC<n> → <test file>::<test name>`, or `AC<n> → manual: <steps>` when its test level is off. `/implements` assembles these into the feature's traceability matrix.
+Report, per acceptance criterion the layer serves: `AC<n> → <test file>::<test name>`, or `AC<n> → manual: <steps>` when its test level is off. `/yads:implements` assembles these into the feature's traceability matrix.
 
 ## Docs impact
 

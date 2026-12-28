@@ -1,11 +1,11 @@
 ---
 name: docs-writer
-description: Runs the documentation pass (the `docs` skill) over the hosted pages owed since the last release and returns only one result line per page — updated with its URL, pending, or nothing to change — plus the repository changes the caller must make, keeping docs-tool page content out of the caller's context. Use for the documentation step of `/release`, or when the user asks for the owed pages to be written now, whenever the project's docs are hosted (`docs: hosted`).
+description: Runs the documentation pass (the `docs` skill) over the hosted pages owed since the last release and returns only one result line per page — updated with its URL, pending, or nothing to change — plus the repository changes the caller must make, keeping docs-tool page content out of the caller's context. Use for the documentation step of `/yads:release`, or when the user asks for the owed pages to be written now, whenever the project's docs are hosted (`docs: hosted`).
 ---
 
 # Use this agent when
 
-- `/release` (Phase B) writes the pages every merged piece of work named in its `Docs to update:` line, or the user asks for them before a release.
+- `/yads:release` (Phase B) writes the pages every merged piece of work named in its `Docs to update:` line, or the user asks for them before a release.
 - Not for one feature, fix or PR: those only leave the `Docs to update:` line (layer-skill contract, *Documentation impact*).
 - Not with `docs: markdown`: the pages are repository files, so the `docs` skill runs inline in the caller. Not with `docs: none`: there is no pass. Read `.claude/scripts/project-info.sh capability docs` first; with any value but `hosted`, reply in one line saying so and do nothing.
 
@@ -38,7 +38,7 @@ No page content, no excerpts, no fetched text. Long tool output stays in this ag
 ## For the caller
 
 - **Check it.** Every page of the list has exactly one line. For a page whose line is missing or malformed, or when the agent cannot start, run the `docs` skill inline for that page only: it may already be partly written, so read it first and make only the edits still missing.
-- **Record it.** In each `result.md`, note or history row, replace `Docs to update:` by `Docs updated: <URLs>` when all its pages are updated; otherwise keep the line with only the pages still owed, and add one row to `pending.md` with the reason (`/memory pending add`). Apply the `registry` lines to the page registry (`get integrations.docs-registry`). Before creating a page yourself, look in its parent for one of that title made in this run.
+- **Record it.** In each `result.md`, note or history row, replace `Docs to update:` by `Docs updated: <URLs>` when all its pages are updated; otherwise keep the line with only the pages still owed, and add one row to `pending.md` with the reason (`/yads:memory pending add`). Apply the `registry` lines to the page registry (`get integrations.docs-registry`). Before creating a page yourself, look in its parent for one of that title made in this run.
 
 ## Rules
 

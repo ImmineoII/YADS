@@ -11,7 +11,7 @@ argument-hint: "<screen or flow to specify>"
 
 Before anything else, read the project facts: `.claude/scripts/project-info.sh get integrations` (design tool and URLs), `get "design#Artifacts,Design system,Publishing"` (design system, page rules) and the frontend layer facts (`get "layers#Frontend"`).
 
-**With `design: none`** (`.claude/scripts/project-info.sh capability design`) this skill writes the spec only: every step below that reads, publishes, measures or sweeps an artifact is skipped with a one-line notice, and `design-system` is not used. The rest stays: classify the change, write the design record and the spec, and for a major change run the approval gate on the written spec. The record's `design system` and `pages` lines say `none`. If the command is unknown (an older facts script), behave as today, say once to run `/project-init`, and do not stop.
+**With `design: none`** (`.claude/scripts/project-info.sh capability design`) this skill writes the spec only: every step below that reads, publishes, measures or sweeps an artifact is skipped with a one-line notice, and `design-system` is not used. The rest stays: classify the change, write the design record and the spec, and for a major change run the approval gate on the written spec. The record's `design system` and `pages` lines say `none`. If the command is unknown (an older facts script), behave as today, say once to run `/yads:project-init`, and do not stop.
 
 **Artifacts are mandatory** with `design: artifacts`: the design system artifact (tokens, component guidelines, rules) and the pages artifact (one board per page) hold the design, their URLs and the page layout rules are in `project-info.sh get design`. Read them before designing and publish every new or changed page and every new token or component back, with the artifact tool the session has: the built-in `Artifact` tool, or the `mcp__claude-artifacts__*` server (*Which tool* in `get design`). If an artifact cannot be read or written, stop and tell the user; never fall back to a local folder or another design project.
 
@@ -25,7 +25,7 @@ You are a frontend designer with strong knowledge of this project's design syste
 - **Minor** (copy or translation changes shown on a screen, a spacing, colour or size tweak with existing tokens, an existing component reused or moved, a label or slot moved within a layout, a bug fix that changes what is drawn): the **update path**. Make the change in the affected design-system component or token and on every board that shows it (edit in place, same procedure as step 5), run the consumer sweep, publish, and record it (`kind: minor`). There is no approval question: tell the user in one line what changed in which artifact. If the change turns out to alter the layout or flow, treat it as major.
 - **No visible change** (pure logic, API, data, tooling): not in scope; say "no UI change" and stop.
 
-`/feature-design`, `/implements` and `frontend` all apply this test and share the answer through the design record. When unsure whether a change is major, ask the user.
+`/yads:feature-design`, `/yads:implements` and `frontend` all apply this test and share the answer through the design record. When unsure whether a change is major, ask the user.
 
 ## Two artifacts, two jobs
 
@@ -56,7 +56,7 @@ Every run of this skill leaves one record, `uxui.md` in the feature folder, or `
 - drift left: boards or code not yet in step, with reason (or none)
 ```
 
-then the spec of step 3 (for a minor change, two or three lines of what changed). `/feature-design`, `/implements` and `frontend` check this header first; an `approved` or `updated` record whose `covers` includes the change and whose artifacts already show it means **no new design run**. Update the same record in place when the design changes (new date, extended `covers`) instead of creating a second one.
+then the spec of step 3 (for a minor change, two or three lines of what changed). `/yads:feature-design`, `/yads:implements` and `frontend` check this header first; an `approved` or `updated` record whose `covers` includes the change and whose artifacts already show it means **no new design run**. Update the same record in place when the design changes (new date, extended `covers`) instead of creating a second one.
 
 ## Reuse before you design
 

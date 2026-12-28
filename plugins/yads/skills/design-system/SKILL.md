@@ -11,7 +11,7 @@ Every change is recorded, however small: a one-line tweak to a component's spaci
 
 **Task / input:** $ARGUMENTS
 
-First, `.claude/scripts/project-info.sh capability design`: with `none`, do nothing and reply in one line: `design-system is off (design: none). To enable it, set it in .project/facts/capabilities.md and run /project-init.` If the command is unknown (an older facts script), behave as today, say once to run `/project-init`, and do not stop.
+First, `.claude/scripts/project-info.sh capability design`: with `none`, do nothing and reply in one line: `design-system is off (design: none). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` If the command is unknown (an older facts script), behave as today, say once to run `/yads:project-init`, and do not stop.
 
 Then read the project facts: `.claude/scripts/project-info.sh get integrations` (design tool) and `get "design#Artifacts,Design system,Publishing"` (where the system lives, how to read and publish it, the token source in code); for review mode also `get "design#Design system context,Publish pages"` (page path format, how to read a board).
 

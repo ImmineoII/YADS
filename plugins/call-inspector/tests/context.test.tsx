@@ -1,4 +1,4 @@
-// Run with: claude plugin test .claude/skills/call-inspector
+// Run with: claude plugin test plugins/call-inspector
 import { describe, expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 import { COLORS, compose, matrix, splitMessages } from '../hooks/composition.ts'

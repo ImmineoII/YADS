@@ -1,6 +1,6 @@
 # Model routing
 
-Read at each subagent spawn by the call-inspector mod (`.claude/skills/call-inspector`), and with `.claude/scripts/project-info.sh get model-routing`. Edit a row and the next spawn uses it; no restart.
+Read at each subagent spawn by the `call-inspector` plugin, when it is installed, and with `.claude/scripts/project-info.sh get model-routing`. Edit a row and the next spawn uses it; no restart. A row without a prefix also covers the `yads` plugin's agent of that name (`ci-triage` covers `yads:ci-triage`); a `yads:` row with a value wins over it.
 
 - Model: `default`, `haiku`, `sonnet`, `opus` or `fable`.
 - Effort: `default`, `low`, `medium`, `high`, `xhigh` or `max`.

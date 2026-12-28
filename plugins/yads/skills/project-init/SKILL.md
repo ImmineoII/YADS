@@ -1,7 +1,7 @@
 ---
 name: project-init
 description: >-
-  Sets up `.project/` so the skills in `.claude/` work in a repository: inventories it, interviews the user, installs the MCP servers and CLIs the skills use, writes facts, memory and backlog. Invoked as `/project-init` in a new repository or after a skill update (`/project-init check` only reports gaps).
+  Sets up `.project/` so the skills in `.claude/` work in a repository: inventories it, interviews the user, installs the MCP servers and CLIs the skills use, writes facts, memory and backlog. Invoked as `/yads:project-init` in a new repository or after a skill update (`/yads:project-init check` only reports gaps).
 argument-hint: "[check]"
 disable-model-invocation: true
 ---
@@ -25,7 +25,8 @@ What the files must contain: `reference/facts-catalog.md`. Which tools and how t
    - `.claude/scripts/project-info.sh capability`: the value of each capability, written or inferred from the existing facts. If the command is unknown, the copy is outdated: from the plugin, report it (step 4 replaces it on a yes) and run the plugin's script by its path meanwhile; in a copied install, say to copy the setup's current `.claude/scripts/` first and stop.
    - What already exists: the tree of `.project/` (if any) and `project-info.sh list`.
    - The git hooks: `git config core.hooksPath`, `git rev-parse --git-path hooks` and the files of that folder without `.sample`. The commit check is on when its `pre-commit` runs `.claude/scripts/check-commit.sh` and that script is in the repository.
-   - Tools: `.mcp.json`, `claude mcp list`, `enabledPlugins` in `.claude/settings.json`, `command -v graphify playwright-cli gh node docker`, `gh auth status`, and the session's own MCP tools and skill list (`playwright-cli` counts as found only with both its command and its skill; with one, report it as incomplete and name the missing part).
+   - Tools: `.mcp.json`, `claude mcp list`, `enabledPlugins` in `.claude/settings.json`, `command -v graphify playwright-cli gh jq node docker`, `gh auth status`, and the session's own MCP tools and skill list (`playwright-cli` counts as found only with both its command and its skill; with one, report it as incomplete and name the missing part).
+   - What the hooks need: `jq` or `node` (with neither, the Bash guard lets every command through and no check runs after an edit) and, for the commit check, `bash -c 'echo $BASH_VERSION'` at 4.4 or newer (stock macOS has 3.2). Report what is missing, with the install command for the system (`brew install jq bash`, `apt install jq`), also with `check`; do not offer the commit check while bash is older.
    - The repository's `README`, root `CLAUDE.md` and per-layer `CLAUDE.md`/`README` files, for name, purpose and commands.
 3. Report in a few lines: what exists, how many requirements are missing (grouped by fact file), the values already detected (layers, package managers, CI, compose, branches), and the tools found. Then:
    - `check` was passed → stop here.
@@ -35,7 +36,7 @@ What the files must contain: `reference/facts-catalog.md`. Which tools and how t
    - nothing is missing → say so, offer only step 3 (tools) and stop if the user declines.
    - otherwise continue with the questions for the **missing** files and sections only.
 
-**Existing project.** Propose the values of `capability` (inferred from the existing facts, for example `ci-gate-check: none` proposes `ci: none`) in one message and ask the user to confirm or correct them. On a yes, write `capabilities.md` from the template with every key. The only other file this path may change is an outdated `.claude/scripts/project-info.sh`, replaced on a yes. Run `requirements` and report what it still finds; filling that is a separate `/project-init` run.
+**Existing project.** Propose the values of `capability` (inferred from the existing facts, for example `ci-gate-check: none` proposes `ci: none`) in one message and ask the user to confirm or correct them. On a yes, write `capabilities.md` from the template with every key. The only other file this path may change is an outdated `.claude/scripts/project-info.sh`, replaced on a yes. Run `requirements` and report what it still finds; filling that is a separate `/yads:project-init` run.
 
 **Changing a capability.** Turned on: set the value, run `requirements`, and ask for and fill only the facts it now reports missing; everything else stays as it was. Turned off: set the value, then search the facts for text that now misleads (policy prose in `git-flow.md`, a *Full* command in `layers.md` that includes a disabled test level, procedures that name the tool) and show it; change each only on a yes. Existing workflows, tests or other code are left in place.
 
@@ -95,7 +96,7 @@ Use `Write` and `Edit` for every file that is not a byte-for-byte copy (the Bash
 
 1. `.claude/scripts/project-info.sh requirements <setup-root>` must print `0 missing` and no `invalid` line; a `warning` line is repeated in the report. Anything left is either fixed now or explained in the report (a deliberate `none` for something no capability covers, which the check reads as missing, is written as `<key>: none (<reason>)` and counts as present).
 2. Commit: `chore(project): set up .project for the Claude skills` (the history row in `memory/history.md` is this setup's log entry; fill its refs with the branch).
-3. Report: files created and extended; the requirements result; tools installed, declined and the manual steps left (restart for new servers, logins, connectors); open items (privacy, release, docs areas to create); the next step, `/feature-design` for the first feature. With a docs tool chosen, say that the documentation areas are created on the first `docs` run, or now if the user asks.
+3. Report: files created and extended; the requirements result; tools installed, declined and the manual steps left (restart for new servers, logins, connectors); open items (privacy, release, docs areas to create); the next step, `/yads:feature-design` for the first feature. With a docs tool chosen, say that the documentation areas are created on the first `docs` run, or now if the user asks.
 
 ## Rules
 
