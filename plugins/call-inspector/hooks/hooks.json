@@ -1,0 +1,6 @@
+{
+  "description": "call-inspector: /calls opens a Pane with what the session invoked, ranked by count with a share bar: skills, tool calls, MCP calls by server and agent spawns by type, under a context-window bar; skill.prompt, command.run, tool.call, agent.spawn, turn.step and session.measure feed it",
+  "modules": [
+    "./call-inspector.tsx"
+  ]
+}

@@ -1,0 +1,49 @@
+# YADS
+
+Generic Claude Code setup: workflow skills (feature design, layered implementation, tests, reviews, pull requests,
+docs, project memory), the agents they spawn, two hooks (a guard on Bash commands, and the edit checks listed in the repository's `.project/facts/checks.tsv`) and a commit check for the repository's git
+`pre-commit`. Nothing in it is specific to a project: each repository describes itself in `.project/facts/`, read by
+the skills through `.claude/scripts/project-info.sh`.
+
+## Install
+
+1. `claude plugin marketplace add <URL of this marketplace repository>`
+2. `claude plugin install yads@yads`
+3. In the repository, start Claude Code and run `/yads:project-init`. It copies `project-info.sh` (the facts) and
+   `main-checkout.sh` (git worktrees and the main checkout) to `.claude/scripts/`, interviews you for what the skills
+   need, writes `.project/` and offers the rules for running the skills as `.claude/CLAUDE.md` and the commit check. `/yads:project-init check` reports what
+   is missing.
+
+Skills are listed as `yads:<name>`. The same files also work copied into a repository's `.claude/` folder.
+
+## Commit check
+
+Off until `/yads:project-init` turns it on: until then, lint and the type check run after every edit. On a yes
+it copies `scripts/check-commit.sh` and the library it loads into the repository's `.claude/` folder, and a
+`pre-commit` that runs it into the repository's hooks folder, never over a `pre-commit` or a `core.hooksPath` already
+there. Then an edit runs only the lint of the edited file, and `git commit` runs lint and the type check once per app
+and refuses an error in the commit's own files. `git commit --no-verify` skips it, except for Claude: the guard
+refuses that.
+
+## Changing files
+
+`Edit` and `Write` for single changes and for protected files (`.env`, `.env.*`, `.claude/`, `.github/`, `.githooks/`,
+`.project/facts/`); `sed` or a script for the same change in several places, followed by a look at `git diff`. The
+guard refuses a Bash command that writes files and names a protected one, and a write outside the project, `/tmp/` and
+`/dev/`.
+
+A patch of your own goes through `git apply [--check|--stat|--numstat|-v] /tmp/<file>.patch`, alone, for a file in
+folders only you can write (no symlink), touching no protected file. From the repository root (below it, only that folder's files change), run
+`git apply --check /tmp/<file>.patch`, then `git apply /tmp/<file>.patch`, then the checks on the patched files
+with the plugin's `scripts/check-files.sh`:
+
+    bash ~/.claude/plugins/cache/yads/yads/<version>/scripts/check-files.sh --trust <project root> --patch /tmp/<file>.patch
+
+`<version>` is the installed version (`claude plugin list`). In a copied `.claude/` folder the script is
+`.claude/scripts/check-files.sh`. `<project root>` is the repository you are working in, written out literally
+(the path you already know, never one read back from the script); the script refuses, before reading its
+`.project/facts/checks.tsv`, when the current repository is not that one. `--trust` is required because Claude Code
+does not export `CLAUDE_PROJECT_DIR` to its Bash tool; without it, the script runs the table only when that
+variable names the repository. It prints a
+`[checks] FAILED (exit N)` line per failing check, then `git diff --stat` (new files included) to show the user,
+and exits 3 when a check failed.

@@ -1,0 +1,25 @@
+# Model routing
+
+Read at each subagent spawn by the call-inspector mod (`.claude/skills/call-inspector`), and with `.claude/scripts/project-info.sh get model-routing`. Edit a row and the next spawn uses it; no restart.
+
+- Model: `default`, `haiku`, `sonnet`, `opus` or `fable`.
+- Effort: `default`, `low`, `medium`, `high`, `xhigh` or `max`.
+- `default` leaves that field to the session's choice. A spawn that already names a model or an effort keeps it; forks, teammates and workflow agents are never changed. An unknown value ignores its row and shows one notice per session.
+
+| Agent type              | Model   | Effort  |
+| ----------------------- | ------- | ------- |
+| ci-triage               | haiku   | medium  |
+| contract-reviewer       | sonnet  | medium  |
+| docs-writer             | sonnet  | medium  |
+| e2e-test-writer         | sonnet  | medium  |
+| fullstack               | default | default |
+| integration-test-writer | sonnet  | medium  |
+| mod-author              | sonnet  | medium  |
+| privacy-review          | sonnet  | medium  |
+| security-reviewer       | sonnet  | medium  |
+| test-runner             | haiku   | low     |
+| tooling                 | sonnet  | medium  |
+| general-purpose         | default | default |
+| Explore                 | haiku   | low     |
+| Plan                    | default | default |
+| claude-code-guide       | haiku   | low     |

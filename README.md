@@ -1,0 +1,84 @@
+# YADS
+
+Workflow skills and agents for [Claude Code](https://claude.com/claude-code): describe a feature, approve its spec, and
+have it built, tested, reviewed and delivered as a pull request, with the project's history kept in the repository.
+
+| Plugin | What it adds |
+|---|---|
+| `yads` | 26 skills, 11 agents, a guard on Bash commands and an optional commit check |
+| `call-inspector` (optional) | A side pane with the skills, tools and agents the session used, and how full the context is |
+
+## Install
+
+YADS is developed on Linux (WSL included). You need Claude Code, `git` and `bash`, plus the [GitHub CLI](https://cli.github.com) (`gh`), logged in, for
+pull requests and CI.
+
+```bash
+claude plugin marketplace add https://github.com/ImmineoII/YADS
+claude plugin install yads@yads
+claude plugin install call-inspector@yads   # optional
+```
+
+| To install it | Do this |
+|---|---|
+| for yourself, in every project | the commands above |
+| for everyone working on one repository | add `--scope project` to `install`, run inside that repository |
+| for yourself, in one repository | add `--scope local` to `install`, run inside that repository |
+| for one session, to try it | clone this repository, then `claude --plugin-dir <clone>/plugins/yads` |
+
+Update with `claude plugin marketplace update yads`, then `claude plugin update yads@yads`. Remove with
+`claude plugin uninstall yads@yads`.
+
+## Set up a repository
+
+Start Claude Code in the repository and run:
+
+```
+/yads:project-init
+```
+
+It looks at your code, asks what it cannot work out (test commands, branches, CI, docs) and writes the answers to
+`.project/`. Turn off what you do not use, such as e2e tests or containers. Run `/yads:project-init check` at any time
+to see what is missing.
+
+## How it works
+
+- **Skills** hold the steps and rules for one kind of work, and Claude loads the right one from what you ask.
+- **Agents** do contained jobs, such as running tests or reviewing security, and report back.
+- **`.project/`** holds what is specific to your repository: `facts/` (commands, branches, rules), `features/` (backlog
+  and specs) and `memory/` (history, decisions, pitfalls). Commit it, so that the whole team and every session share it.
+
+## Use it
+
+| You want to | Type |
+|---|---|
+| Define a feature | `/yads:feature-design users can export their invoices` |
+| Build approved features | `/yads:implements F1`, or no id to see what can be built next |
+| Fix a bug | `/yads:debug the total is wrong after a refund` |
+| Review and deliver a branch | `/yads:pr-manager` |
+| Fix a red CI run | `/yads:ci-fix` |
+| Prepare a release | `/yads:release` |
+| Find out what was done, and why | `/yads:memory what did we do about login?` |
+
+A feature usually goes like this:
+
+1. `/yads:feature-design <idea>`: answer its questions and approve the spec.
+2. `/yads:implements <id>`: it builds, tests and reviews the feature, then opens the pull request.
+3. `/yads:release`: it checks what is going out and writes the notes. You merge and deploy.
+
+For smaller work, just ask in your own words. `/yads:implements`, `/yads:release` and `/yads:project-init` start only
+when you type them. With `call-inspector` installed, `/calls` opens its pane.
+
+> **Good to know:** `/yads:implements`, `/yads:debug` and `/yads:pr-manager` can push branches and merge pull requests
+> into your integration branch once the checks pass. If you want to merge yourself, say so when you start them.
+
+More detail: [yads](plugins/yads/README.md) and [call-inspector](plugins/call-inspector/README.md).
+
+## Contributing
+
+The two plugin folders are generated: every export replaces them. Please open an issue rather than a pull request that
+changes them.
+
+## License
+
+[MIT](LICENSE)

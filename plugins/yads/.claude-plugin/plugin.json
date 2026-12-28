@@ -1,0 +1,9 @@
+{
+  "name": "yads",
+  "version": "0.1.1",
+  "author": {
+    "name": "ImmineoII"
+  },
+  "license": "MIT",
+  "description": "Workflow skills, agents and hooks for feature design, layered implementation, tests, reviews, docs and project memory. Run /yads:project-init in a repository to set up the facts the skills read."
+}

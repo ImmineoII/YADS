@@ -1,0 +1,18 @@
+{
+  "name": "yads",
+  "owner": {
+    "name": "ImmineoII"
+  },
+  "plugins": [
+    {
+      "name": "yads",
+      "source": "./plugins/yads",
+      "description": "Workflow skills, agents and hooks for feature design, layered implementation, tests, reviews, docs and project memory, driven by per-repository facts."
+    },
+    {
+      "name": "call-inspector",
+      "source": "./plugins/call-inspector",
+      "description": "A side pane listing the skills, tool calls, MCP calls and agent spawns of the session, with the context window in use."
+    }
+  ]
+}

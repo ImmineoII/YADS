@@ -1,0 +1,27 @@
+{
+  "name": "call-inspector",
+  "version": "0.4.0",
+  "description": "A side pane with what the session invoked, ranked by count with a share bar each: skills (slash, Skill tool, preload), tool calls, MCP calls by server and agent spawns by type, under a bar with the context window in use. Expand a row down to the single call (its main argument, credentials masked; other arguments by name).",
+  "license": "MIT",
+  "keywords": ["mod", "function-hooks", "ui", "skills", "tools", "mcp", "agents", "context", "sidebar"],
+  "userConfig": {
+    "columns": {
+      "type": "number",
+      "title": "Pane width",
+      "description": "Columns asked for the docked pane in the fullscreen layout (36-120)",
+      "default": 56
+    },
+    "maxEntries": {
+      "type": "number",
+      "title": "Entries kept per list",
+      "description": "How many entries the pane keeps in each list (skills, tool calls, MCP calls, agent spawns), oldest dropped first",
+      "default": 200
+    },
+    "openOnStart": {
+      "type": "boolean",
+      "title": "Open on start",
+      "description": "Open the pane when the session starts",
+      "default": false
+    }
+  }
+}

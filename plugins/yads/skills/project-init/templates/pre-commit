@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Check the types and lint of the commit's own files (.claude/scripts/check-commit.sh of the checkout that commits).
+# A branch that does not have the script yet commits without the check.
+root="$(git rev-parse --show-toplevel)" && [ -f "$root/.claude/scripts/check-commit.sh" ] || exit 0
+exec bash "$root/.claude/scripts/check-commit.sh"
