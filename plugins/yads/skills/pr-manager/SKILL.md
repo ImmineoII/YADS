@@ -43,6 +43,7 @@ Claude is the only reviewer: the `code-review` skill and the `security-reviewer`
    - The fixes are re-checked in step 4, beside the gate, not here.
 2. **Memory, once, on the reviewed head** (not on the spec branch, above).
    - **Records.** Run the `memory` skill's `log`, unless the branch already carries its history row, and commit it (`docs(memory): ...`) on the branch, so the gate runs **once** on the final head with no follow-up memory PR. The review's follow-ups go in the feature's `result.md` or the fix note in the same commit.
+   - **Lessons.** Run the `learn` skill with `notice: <evidence>` only when this piece of work has some: the user corrected the same kind of thing, a blocking finding or a failed check that can come back in other work, an instruction or fact that was wrong. It adds proposed rows to the same commit and asks nothing. Otherwise do not load it.
    - **Documentation.** With `docs: hosted` no page is written here: the `Docs to update:` line in `result.md`, the fix note or the history row names the pages, and `/yads:release` writes them all at once (contract, *Documentation impact*). A branch that arrives with neither that line nor `Docs impact: none` gets one now, from its changed files and `get docs-map`; when a fix of the review changed a documented behaviour, correct the line. With `docs: markdown`, run the `docs` skill inline as an orchestrator's trigger and commit the pages on the branch. With `docs: none` the line is `Docs impact: none`.
    - **A batch branch:** this step is `implements` Phase C, for each feature still on the branch.
 3. **Push and open the PR, once.** (Several branches ready at once: push and open only the head of the queue, `reference/merge-queue.md`.) No confirmation is needed for the project's own branches.
@@ -68,7 +69,7 @@ Only with `ci: none`: read `reference/no-ci.md` and follow its steps. They are t
 
 ## Output
 
-PR URL, PR class, reviewers run and their findings with resolution (follow-ups recorded, any owner answer), gate state, merge result, cleanup done, late notes not pushed and where they will ride, and the documentation line of step 2. For a batch branch, give one line per feature (`batch-branch.md`, *Report*). For a queue, add the per-branch table and the final state of the local repository (branches and worktrees left, and why). When the user started this skill (not `implements`, `debug` or `ci-fix`), end with one line: run `/clear` before the next batch (what was done is in `.project/memory/`).
+PR URL, PR class, reviewers run and their findings with resolution (follow-ups recorded, any owner answer), gate state, merge result, cleanup done, late notes not pushed and where they will ride, and the documentation line of step 2. When step 2 proposed lessons, or a stronger place for one that came back, list each (the rule and where it would go) and ask for a yes or no: on the answer, run `learn` to settle them. No answer changes nothing: they stay proposed. For a batch branch, give one line per feature (`batch-branch.md`, *Report*). For a queue, add the per-branch table and the final state of the local repository (branches and worktrees left, and why). When the user started this skill (not `implements`, `debug` or `ci-fix`), end with one line: run `/clear` before the next batch (what was done is in `.project/memory/`).
 
 ## Optional tools (MCP)
 
@@ -86,7 +87,7 @@ GitHub server (`mcp__github__*`): review threads and check details when availabl
 
 - Merging with the gate check red, pending or bypassed, or with `ci: none` on a failing or unrecorded local check.
 - Force-pushing or rewriting history on a shared branch.
-- Opening a separate branch or PR for memory (that costs a second CI cycle). A late gotcha or decision rides on the next PR; a standalone `chore/<slug>` PR only when no code PR is open or coming.
+- Opening a separate branch or PR for memory (that costs a second CI cycle). A late decision or lesson rides on the next PR; a standalone `chore/<slug>` PR only when no code PR is open or coming.
 
 ## Docs impact
 

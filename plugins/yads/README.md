@@ -35,6 +35,18 @@ after the shared rule, and it wins where the two differ.
 The session-start hook tells the scripts where the plugin is installed, and Claude when a script copied into
 `.claude/` differs from the plugin's: run `/yads:project-init` to update it.
 
+## Learning
+
+When something goes wrong that can return, `/yads:learn` turns it into a rule or a check of the project. Run it alone,
+or with what to learn: `/yads:learn never edit a migration that is already applied`. A delivery that taught something
+proposes lessons in its report, and nothing becomes a rule before you say yes. Skills read the lessons of the areas they
+change before they write code. A mistake that comes back is counted, and a check is proposed in place of the rule.
+
+- `/yads:learn list` shows what the project has learned, and what waits for your answer.
+- `/yads:learn consolidate` removes and merges what is out of date in the lessons, the memory and the facts.
+
+The lessons are in `.project/memory/lessons.md`. They stay in the project: nothing is sent anywhere.
+
 ## Clean-up after a merge
 
 `scripts/clean-branches.sh` removes the worktree and the local branch of each branch it is given, only when the

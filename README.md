@@ -47,7 +47,7 @@ to see what is missing.
 - **Skills** hold the steps and rules for one kind of work, and Claude loads the right one from what you ask.
 - **Agents** do contained jobs, such as running tests or reviewing security, and report back.
 - **`.project/`** holds what is specific to your repository: `facts/` (commands, branches, rules), `features/` (backlog
-  and specs) and `memory/` (history, decisions, pitfalls). Commit it, so that the whole team and every session share it.
+  and specs) and `memory/` (history, decisions, lessons). Commit it, so that the whole team and every session share it.
 
 ## Use it
 
@@ -59,6 +59,7 @@ to see what is missing.
 | Review and deliver a branch | `/yads:pr-manager` |
 | Fix a red CI run | `/yads:ci-fix` |
 | Prepare a release | `/yads:release` |
+| Make sure a mistake does not return | `/yads:learn never edit an applied migration`; `/yads:learn list` shows them all |
 | Find out what was done, and why | `/yads:memory what did we do about login?` |
 
 A feature usually goes like this:

@@ -25,7 +25,7 @@ Once the branch has been pushed, a rebase follows *Pushing a rewritten branch* i
 - **CI fix** (`ci-fix`), a fix after the re-check, or a fix for a commit added later: all the commits of one attempt, then one push.
 - **Rebase** (`reference/merge-queue.md`, `reference/bringing-up-to-date.md`): one push.
 - **A batch branch rebuilt after a push** (a feature was left out, `implements/reference/batch-stuck.md`, *Leave a feature out*): everything of the rebuild first, then one `git push --force-with-lease`. The user's answer "leave it out" is the permission, for that push only.
-- **Late notes.** A follow-up, decision or gotcha decided while the gate runs or at merge time is never pushed alone: it rides on the next push of that branch if one is coming, otherwise on the next PR (git-flow, *No docs-only branch*), and the report lists it with where it went.
+- **Late notes.** A follow-up, decision or lesson decided while the gate runs or at merge time is never pushed alone: it rides on the next push of that branch if one is coming, otherwise on the next PR (git-flow, *No docs-only branch*), and the report lists it with where it went.
 
 Fix commits on a batch branch, those of `ci-fix` included, carry the trailer `Feature: F<n>` with the feature they serve, or every id of the batch when they belong to none in particular.
 

@@ -17,4 +17,4 @@ metadata:
 
 ## Where things are recorded
 
-- **Done:** `history.md` (newest first). **Why:** `decisions.md`. **Pitfalls:** `gotchas.md`. **Queue:** `backlog.md`. **Follow-ups:** each feature's `.project/features/done/<id>-<slug>/result.md`.
+- **Done:** `history.md` (newest first). **Why:** `decisions.md`. **Lessons:** `lessons.md`. **Queue:** `backlog.md`. **Follow-ups:** each feature's `.project/features/done/<id>-<slug>/result.md`.

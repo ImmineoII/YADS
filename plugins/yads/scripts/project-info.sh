@@ -490,7 +490,7 @@ requirement_refs() {
       | sed -E 's/^`?(project-info\.sh )?get //; s/[`[:space:]),]+$//' | sed "s|$|	$f|"
   done < <(requirement_sources)
   printf '%s\t%s\n' memory/current-state.md fixed memory/history.md fixed memory/decisions.md fixed \
-    memory/gotchas.md fixed memory/pending.md fixed features/backlog.md fixed features/backlog-done.md fixed \
+    memory/lessons.md fixed memory/pending.md fixed features/backlog.md fixed features/backlog-done.md fixed \
     ./README.md fixed facts/checks.tsv fixed \
     facts/capabilities.md fixed
 }
