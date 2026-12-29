@@ -46,4 +46,4 @@ Then read the project facts: `.claude/scripts/project-info.sh get "layers#Layers
 
 ## Docs impact
 
-`none` for new tests; changes to test helpers, coverage floors or tooling need the testing guide named in `project-info.sh get docs-map`. Report per the layer-skill contract (`project-info.sh get overview.layer-skill-contract`).
+`none` for new tests; changes to test helpers, coverage floors or tooling need the testing guide named in `project-info.sh get docs-map`. Report per the layer-skill contract (`project-info.sh get "layer-skill-contract#Documentation impact"`).

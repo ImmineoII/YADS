@@ -6,6 +6,8 @@ Read by `implements` when the user picked more than one group, and when a record
 
 **Nothing is pushed, no PR is opened and no CI runs before the last group is joined.** Until then the local tests and the review of each group are the only checks.
 
+**One claim for the whole run.** Its text names every picked group: `"<ids> in .project/worktrees/<folder>, then <ids>, then <ids>"`. It is never released between two groups, so another session cannot take the run for a dead one.
+
 **The name** is the optional key `branch-run` of `git-flow.md` (`feat/run-<id>` when missing), with `<id>` the lowest feature id of the picked groups. **Its worktree** is `.project/worktrees/run-<id>/`. Right after the claim: `git worktree add --no-track -b <run branch> .project/worktrees/run-<id> <run base>` (`SKILL.md`, *The run base*). When the branch or the folder already exists, stop: see *Resume*.
 
 ## Record
@@ -62,6 +64,14 @@ After the last group, the run branch goes to `pr-manager` as one branch, from th
 - **A feature that must leave after its group was joined:** `batch-stuck.md`, *Leave a feature out*, applied to the run branch, with the base of the run and the commits of all the groups. The commits of a group of one feature carry no trailer: they are known by their range, *From* to *Joined head*. The rebuild starts from the recorded base and the review follows point 9 there. No other group may be building.
 
 The claim is released when the PR is open and the main checkout is put back, as for any run.
+
+## A record found before planning
+
+There can be several: a run whose PR waits for CI keeps its file beside that of the next run. The claim belongs to the file whose groups it names; show that one with the question about the claim (`SKILL.md`, *Before planning*, point 1):
+- **continue:** as *Resume*, below, says, under the same claim;
+- **abandon:** delete that file, and no other, together with the claim. The run branch and the branches of its groups are kept and named in the report, because the joined groups exist only there.
+
+A file that no claim names is a held run, one whose PR waits for CI (`delivering`: leave it to the session that watches it, and plan this run as usual), or an interrupted ending. For the first and the last, ask whether to go on with it (claim it first) or to abandon it.
 
 ## Resume
 

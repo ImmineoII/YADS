@@ -16,7 +16,7 @@ First, `.claude/scripts/project-info.sh capability ci`: with `none`, do nothing 
 1. Resolve the target from the prompt: a PR number, a run id or a branch (default: the current branch's PR). Read the git policy with `.claude/scripts/project-info.sh get git-flow` for the gate check name, and the failure classes with `project-info.sh get "tooling#CI failure"`.
 2. List the checks and runs with the `gh` CLI (`gh pr checks`, `gh run list`, `gh run view`). Fail-fast cancels the rest of a run after the first failure, so the first red job is the real one; *cancelled* jobs are not findings.
 3. For each red job, read its failed-step log only (`gh run view <id> --log-failed`) and go to the first real error, not the last line. Note the file, test or step, and the exact command that fails.
-4. Classify it with the table (infra or flaky, code, behaviour, coverage, schema, security, tooling, merge) and say which skill owns it, from *Which skill owns a finding* in the layer-skill contract (`project-info.sh get overview.layer-skill-contract`).
+4. Classify it with the table (infra or flaky, code, behaviour, coverage, schema, security, tooling, merge) and say which skill owns it, from *Which skill owns a finding* in the layer-skill contract (`project-info.sh get "layer-skill-contract#Which skill owns"`).
 5. Say whether it looks like a flake (same job passed on another run, runner or network error) with the evidence; do not call it a flake without a comparison.
 
 ## Report

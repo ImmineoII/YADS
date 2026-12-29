@@ -47,4 +47,4 @@ A list of mismatches (or "no drift"), each with both locations, the runtime effe
 
 ## Docs impact
 
-Any change to routes, shapes, error codes, rate limits or shared types needs the API reference and conventions pages named in `project-info.sh get docs-map`. Report it per the layer-skill contract (`project-info.sh get overview.layer-skill-contract`).
+Any change to routes, shapes, error codes, rate limits or shared types needs the API reference and conventions pages named in `project-info.sh get docs-map`. Report it per the layer-skill contract (`project-info.sh get "layer-skill-contract#Documentation impact"`).

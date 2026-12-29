@@ -45,4 +45,4 @@ Classify by reachability (production dependency or dev-only, is the vulnerable c
 
 ## Docs impact
 
-Audit policy or update process changes need the CI/CD guide and the infrastructure page named in `project-info.sh get docs-map`; a routine update has `Docs impact: none`. Report it per the layer-skill contract (`project-info.sh get overview.layer-skill-contract`).
+Audit policy or update process changes need the CI/CD guide and the infrastructure page named in `project-info.sh get docs-map`; a routine update has `Docs impact: none`. Report it per the layer-skill contract (`project-info.sh get "layer-skill-contract#Documentation impact"`).

@@ -16,6 +16,10 @@
 # read leaves out its disabled keys and sections.
 # The repository is the git top level of the current directory, else $CLAUDE_PROJECT_DIR, else two folders above
 # this script when it sits in a .claude/scripts/ folder: a copy in another repository reads that repository's facts.
+# One file is not the project's: `layer-skill-contract` holds the setup's own rules and is read from the contract/ folder of
+# the setup beside this script, else of the installed plugin ($YADS_PLUGIN_ROOT, exported by its session-start hook). A
+# copy in .project/facts/, which older versions made, is read only when neither is there. The optional
+# .project/facts/project-contract.md extends it: a section there is printed after the contract's section of that heading.
 # Stays within bash 3.2: the plugin install also runs on a stock macOS shell.
 set -uo pipefail
 
@@ -91,6 +95,40 @@ find_root() {
 ROOT="$(find_root)" || exit 1
 DIR="$ROOT/.project/facts"
 SETUP_ROOT="$(dirname "$HERE")"
+CONTRACT=layer-skill-contract
+EXTENSION=project-contract
+
+# Prints the path of a fact file, whether or not it exists.
+fact_path() {
+  local root
+  if [[ "$1" == "$CONTRACT" ]]; then
+    for root in "$SETUP_ROOT" "${YADS_PLUGIN_ROOT:-}"; do
+      if [[ -n "$root" && -f "$root/contract/$CONTRACT.md" ]]; then printf '%s\n' "$root/contract/$CONTRACT.md"; return; fi
+    done
+  fi
+  printf '%s\n' "$DIR/$1.md"
+}
+
+# Prints the project's own rules for the contract, if any: the sections matching the words $1, or all of them without $1.
+contract_extension() {
+  local path="$DIR/$EXTENSION.md" text
+  [[ -f "$path" ]] || return 0
+  if [[ -n "${1:-}" ]]; then text="$(print_sections "$path" "$1")"; else text="$(sed '/^# /d' "$path")"; fi
+  [[ -z "${text//[[:space:]]/}" ]] || printf '\n**Rules of this project** (they add to the rules above, and win where the two differ):\n\n%s\n' "$text"
+}
+
+# Prints the headings of the extension that the contract does not have: no skill ever asks for them.
+unread_extension_headings() {
+  [[ -f "$DIR/$EXTENSION.md" && -f "$(fact_path "$CONTRACT")" ]] || return 0
+  grep -E '^##+ ' "$DIR/$EXTENSION.md" | tr -d '\r' | sed -E 's/[[:space:]]+$//' \
+    | grep -vxF -- "$(grep -E '^##+ ' "$(fact_path "$CONTRACT")")" | sed -E 's/^#+ //'
+}
+
+# Fails naming what to do when a fact file is not there.
+no_fact_file() {
+  [[ "$1" != "$CONTRACT" ]] || die "the layer-skill contract was not found: it comes with the yads plugin, so start a new session with the plugin enabled"
+  die "no fact file '$1' in .project/facts/ (run: project-info.sh list)"
+}
 
 # Prints the sections of $1 whose heading contains any of the comma-separated words in $2.
 # The file's `# ` title never matches: it would select the whole file.
@@ -127,7 +165,7 @@ print_sections() {
 cmd_sections() {
   local file="${1:-}"
   [[ -n "$file" ]] || die "usage: sections <file>"
-  local path="$DIR/$file.md"
+  local path; path="$(fact_path "$file")"
   [[ -f "$path" ]] || die "no fact file '$file' in .project/facts/"
   grep -E '^#+ ' "$path"
 }
@@ -330,12 +368,13 @@ get_sections() {
     else enabled="$enabled${enabled:+,}$word"; fi
   done
   if [[ -n "$enabled" ]]; then
-    local path="$DIR/$file.md"
+    local path; path="$(fact_path "$file")"
     if [[ -f "$path" ]]; then out="$(print_sections "$path" "$enabled" | drop_disabled "$file")"
-    elif [[ -z "$notices" ]]; then die "no fact file '$file' in .project/facts/ (run: project-info.sh list)"; fi
+    elif [[ -z "$notices" ]]; then no_fact_file "$file"; fi
     if [[ -z "$out" && -z "$notices" ]]; then die "no section matching '$enabled' in $file.md (run: project-info.sh sections $file)"; fi
   fi
   [[ -n "$out" ]] && printf '%s\n' "$out"
+  [[ "$file" != "$CONTRACT" || -z "$enabled" ]] || contract_extension "$enabled"
   [[ -n "$notices" ]] && printf '%s' "$notices"
   return 0
 }
@@ -353,10 +392,14 @@ cmd_get() {
   fi
   local file="${spec%%.*}" key=""
   [[ "$spec" == *.* ]] && key="${spec#*.}"
-  local path="$DIR/$file.md"
+  local path; path="$(fact_path "$file")"
   [[ -f "$path" ]] || path="$DIR/$file"
-  [[ -f "$path" ]] || die "no fact file '$file' in .project/facts/ (run: project-info.sh list)"
-  if [[ -z "$key" ]]; then drop_disabled "$file" <"$path"; return; fi
+  [[ -f "$path" ]] || no_fact_file "$file"
+  if [[ -z "$key" ]]; then
+    drop_disabled "$file" <"$path"
+    [[ "$file" != "$CONTRACT" ]] || contract_extension
+    return
+  fi
   local value
   value="$(grep -m1 -E "^${key//./\\.}:[[:space:]]" "$path" | sed -E 's/^[^:]*:[[:space:]]*//')"
   [[ -n "$value" ]] || die "key '$key' not found in $(basename "$path")"
@@ -431,7 +474,7 @@ cmd_detect() {
 requirement_sources() {
   local f
   while IFS= read -r f; do printf '%s\t%s\n' "$SETUP_ROOT" "$f"; done \
-    < <(cd "$SETUP_ROOT" && find skills agents hooks -type f \( -name '*.md' -o -name '*.sh' \) -not -path '*/node_modules/*' 2>/dev/null)
+    < <(cd "$SETUP_ROOT" && find skills agents hooks contract -type f \( -name '*.md' -o -name '*.sh' \) -not -path '*/node_modules/*' 2>/dev/null)
   while IFS= read -r f; do printf '%s\t%s\n' "$ROOT" "$f"; done < <(cd "$ROOT" && ls .claude/CLAUDE.md CLAUDE.md 2>/dev/null)
 }
 
@@ -489,9 +532,9 @@ requirement_met() {
   local ref="$1"
   case "$ref" in
     */*) [[ -e "$ROOT/.project/$ref" ]] ;;
-    *#*) [[ -f "$DIR/${ref%%#*}.md" ]] && [[ -n "$(print_sections "$DIR/${ref%%#*}.md" "${ref#*#}")" ]] ;;
+    *#*) [[ -f "$(fact_path "${ref%%#*}")" && -n "$(print_sections "$(fact_path "${ref%%#*}")" "${ref#*#}")" ]] ;;
     *.*) (cmd_get "$ref") >/dev/null 2>&1 ;;  # a subshell: cmd_get exits through die on a missing key
-    *)   [[ -f "$DIR/$ref.md" || -f "$DIR/$ref" ]] ;;
+    *)   [[ -f "$(fact_path "$ref")" || -f "$DIR/$ref" ]] ;;
   esac
 }
 
@@ -511,7 +554,13 @@ cmd_requirements() {
   # report a false "0 missing".
   [[ -d "$SETUP_ROOT/skills" ]] || die "no skills/ folder in $SETUP_ROOT: pass --setup-root <the setup's or plugin's root>"
   check_capabilities || invalid=1
+  if [[ -f "$DIR/$CONTRACT.md" && "$(fact_path "$CONTRACT")" != "$DIR/$CONTRACT.md" ]]; then
+    echo "warning  .project/facts/$CONTRACT.md is not used any more: the contract comes with the setup"
+  fi
   load_disabled  # here, not in the subshells below, which would each compute it again
+  while IFS= read -r ref; do
+    [[ -z "$ref" ]] || echo "warning  .project/facts/$EXTENSION.md: '$ref' is not a section of the contract, so no skill reads it"
+  done < <(unread_extension_headings)
   while IFS=$'\t' read -r ref users; do
     if reason="$(disabled_reason "$ref")"; then
       [[ "$all" == "--all" ]] && printf 'off      %-45s %s (%s)\n' "$ref" "$users" "$reason"

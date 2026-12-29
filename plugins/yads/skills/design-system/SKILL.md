@@ -65,4 +65,4 @@ Browser (the `yads:playwright-cli` skill, load it with `Skill`; else `mcp__playw
 
 ## Docs impact
 
-`none` in the documentation tool: the design system artifact is the record, and review mode only reports. Report the code follow-ups for the `frontend` skill per the layer-skill contract (`project-info.sh get overview.layer-skill-contract`).
+`none` in the documentation tool: the design system artifact is the record, and review mode only reports. Report the code follow-ups for the `frontend` skill per the layer-skill contract (`project-info.sh get "layer-skill-contract#Documentation impact"`).

@@ -50,4 +50,4 @@ Database server (`mcp__postgres__*`): verify the seeded records and counts a jou
 
 ## Docs impact
 
-A change to what the seed provides (test accounts, dev data) needs the local set-up guide named in `project-info.sh get docs-map`; adding rows alone is `none`. Report it per the layer-skill contract (`project-info.sh get overview.layer-skill-contract`).
+A change to what the seed provides (test accounts, dev data) needs the local set-up guide named in `project-info.sh get docs-map`; adding rows alone is `none`. Report it per the layer-skill contract (`project-info.sh get "layer-skill-contract#Documentation impact"`).

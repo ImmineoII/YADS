@@ -55,4 +55,4 @@ Database server (`mcp__postgres__*`): inspect the state a test leaves behind whe
 
 ## Docs impact
 
-`none` for new tests; a changed helper, floor or job needs the testing guide named in `project-info.sh get docs-map`. Report per the layer-skill contract (`project-info.sh get overview.layer-skill-contract`).
+`none` for new tests; a changed helper, floor or job needs the testing guide named in `project-info.sh get docs-map`. Report per the layer-skill contract (`project-info.sh get "layer-skill-contract#Documentation impact"`).

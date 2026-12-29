@@ -1,6 +1,6 @@
 # The review of a branch
 
-Read by `pr-manager` before the review of a branch (step 1) and before the merge (step 5). This file is the single place for the review rules: **one review, one fix pass, one re-check, then the owner decides.** The severity scale is *Review severity* in the layer-skill contract (`project-info.sh get overview.layer-skill-contract`). A red CI job is not a review finding: it is always fixed, through `ci-fix`.
+Read by `pr-manager` before the review of a branch (step 1) and before the merge (step 5). This file is the single place for the review rules: **one review, one fix pass, one re-check, then the owner decides.** The severity scale is *Review severity* in the layer-skill contract (`project-info.sh get "layer-skill-contract#Review severity"`). A red CI job is not a review finding: it is always fixed, through `ci-fix`.
 
 ## Range and class
 

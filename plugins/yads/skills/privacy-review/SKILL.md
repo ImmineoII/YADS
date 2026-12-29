@@ -45,4 +45,4 @@ Findings or "no findings", the data inventory for the change, open questions, an
 
 ## Docs impact
 
-None unless a documented behaviour changes (a new retention rule, a new processor): then name the security and operations pages from `project-info.sh get docs-map`. This skill reports and never edits. Report it per the layer-skill contract (`project-info.sh get overview.layer-skill-contract`).
+None unless a documented behaviour changes (a new retention rule, a new processor): then name the security and operations pages from `project-info.sh get docs-map`. This skill reports and never edits. Report it per the layer-skill contract (`project-info.sh get "layer-skill-contract#Documentation impact"`).

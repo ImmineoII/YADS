@@ -13,7 +13,7 @@ A fix branch's PR carries the symptom, root cause and fix. A red gate goes to `c
 
 Before anything else, read the project facts once per conversation and reuse them (layer-skill contract, *Lean sessions*): `.claude/scripts/project-info.sh get git-flow` (branches, merge method, gate check, allowed pushes), `.claude/scripts/project-info.sh capability` (every capability; rules in the layer-skill contract, *Capabilities*) and the routing table *Which skill owns a finding* in the layer-skill contract. The order is fixed: **review the committed branch (with the full tests still owed beside it) and fix, then memory, then push and open the PR, then the gate with the re-check beside it, then merge.** Nothing here touches the protected branch. With `branching: trunk` the integration branch is the trunk: the PR opens into it and merges under the same gate, and it is never pushed to directly or force-pushed.
 
-**Which folder.** A branch of `/yads:implements`, `/yads:feature-design` or `/yads:release` is checked out in a worktree (the caller names it; `git worktree list` shows it). Work there: every command, edit, review and commit below runs in that folder, "the checked-out branch" and "a clean working tree" mean that worktree, every agent gets its absolute path, and tests and full checks run in the borrowed main checkout (layer-skill contract, *Worktrees and the main checkout*). The branch checked out in the main checkout does not change for such a run. Any other branch is handled in the main checkout, as the user left it: before switching or editing there, check that it is not borrowed, and wait for the user's answer when it is.
+**Which folder.** A branch of `/yads:implements`, `/yads:feature-design`, `/yads:release` or `/yads:debug` is checked out in a worktree (the caller names it; `git worktree list` shows it). Work there: every command, edit, review and commit below runs in that folder, "the checked-out branch" and "a clean working tree" mean that worktree, every agent gets its absolute path, and tests and full checks run in the borrowed main checkout (layer-skill contract, *Worktrees and the main checkout*). The branch checked out in the main checkout does not change for such a run. Any other branch is handled in the main checkout, as the user left it: before switching or editing there, check that it is not borrowed, and wait for the user's answer when it is.
 
 **The spec branch** (`branch-spec` of `git-flow.md`) is delivered only when the user asks for it: a spec normally travels with the PR that builds it. It holds specs only, so nothing is reviewed and step 2 does nothing on it.
 
@@ -63,14 +63,7 @@ Claude is the only reviewer: the `code-review` skill and the `security-reviewer`
 
 ## Merge with no CI (`ci: none`)
 
-With `ci: none`, nothing outside this machine verifies the merge and no branch protection enforces any of this, so these steps are the gate. Never call `gh pr checks` and never route a failure to `ci-fix` or `ci-triage`.
-
-1. **Head on the latest base.** `git fetch origin`, then `git merge-base --is-ancestor origin/<integration> HEAD`. If it fails, rebase and push as in `reference/bringing-up-to-date.md`, then continue from step 2 on the new head.
-2. **Reuse a result only when nothing checked has changed.** Take the last full run recorded with its commit (the feature's `result.md`, or the `debug` note) and list `git diff --name-only <commit>..HEAD`. If every file is under `.project/memory/`, `.project/features/` or `.project/work/` (plus `get integrations.docs-dir` with `docs: markdown`), reuse that result. Any other file, from a fix or a rebase, `.project/facts/` included, means running the touched layers again.
-3. **Run the full checks** of each touched layer on that head, through the `test-runner` agent (`scope: layer-full`), one layer at a time.
-4. **A failing check blocks the merge.** It is a finding for the owning skill (the routing table). After the fix, push and repeat from step 1.
-5. **Journeys.** With `e2e: local` and `e2e-local-runs: build`, no journey runs here and the description says journeys were last run during the build. With `e2e-local-runs: merge`, also run the PR's journeys on this head through `test-runner` (`scope: journey`) under the rule of step 2; a failure blocks as in step 4.
-6. **Record and merge.** Put the commands and results (or the reused run and its commit) in the PR description with `gh pr edit`, say that no automated check exists for a touched layer with no test, typecheck or lint commands. Once review coverage is checked, repeat step 1's check just before merging, because nothing else stops an untested combination here: if the base has moved, go back to step 1. Then merge with `merge-method`.
+Only with `ci: none`: read `reference/no-ci.md` and follow its steps. They are the gate, because nothing outside this machine verifies the merge. Never call `gh pr checks` and never route a failure to `ci-fix` or `ci-triage`.
 
 ## Several branches and out-of-date branches
 
@@ -80,7 +73,7 @@ With `ci: none`, nothing outside this machine verifies the merge and no branch p
 
 ## Leave the repository clean
 
-After the last merge of the run, from the main checkout. **What belongs to the other session is left alone**: the worktree and branch that a claim or a batch record names (`.claude/scripts/main-checkout.sh status`, `.project/worktrees/batch-*.md`, `run-*.md`, `implement-queue.md`), the spec branch while it holds specs that are not built, and every open design draft (branches `<spec branch>-draft-*`, worktrees `spec-*`), which only `/yads:feature-design` removes.
+After the last merge of the run, from the main checkout. **What belongs to the other session is left alone**: the worktree and branch that a claim or a batch record names (`.claude/scripts/main-checkout.sh status`, `.project/worktrees/batch-*.md`, `run-*.md`, `implement-queue.md`), the spec branch while it holds specs that are not built, and every open design draft (branches `<spec branch>-draft-*`, worktrees `spec-*`), which only `/yads:feature-design` removes, and the `fix-*` worktrees of other `/yads:debug` runs.
 
 1. **The local integration branch.** When the run worked in a worktree: `main-checkout.sh update`, and never a switch. It fast-forwards the branch when it is checked out in a clean main checkout, or nowhere; otherwise (changes there, borrowed, another worktree) it leaves it alone and says why in one line, which goes in the report. Exit 3 means the branch moved but a dev service does not answer: read its log and say so. When the run worked on a branch of the main checkout: `git switch` to the integration branch, then `git pull --ff-only`.
 2. `git fetch --prune` drops remote-tracking refs of branches deleted on the remote. Then check that each branch merged in this run is really gone there: `git ls-remote --heads origin <branch>` prints nothing. One that is left (a deletion that failed or was refused) blocks the next branch with its name: when `git cherry origin/<integration> origin/<branch>` prints no `+` line, delete it again, or give the user the command when a permission rule refuses it.
@@ -123,4 +116,4 @@ GitHub server (`mcp__github__*`): review threads and check details when availabl
 
 ## Docs impact
 
-Carried by the branch and checked in step 2. Report per the layer-skill contract (`project-info.sh get overview.layer-skill-contract`).
+Carried by the branch and checked in step 2. Report per the layer-skill contract (`project-info.sh get "layer-skill-contract#Documentation impact"`).

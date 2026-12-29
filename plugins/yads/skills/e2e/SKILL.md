@@ -99,4 +99,4 @@ The `yads:playwright-cli` skill is the browser tool: on the running dev app to c
 
 ## Docs impact
 
-A change to the journey list, the stack or the Playwright configuration needs the testing guide named in `project-info.sh get docs-map` (and the *Docs impact* line of the *End-to-end stack* facts section for a stack change); a new assertion alone is `none`. Report per the layer-skill contract (`project-info.sh get overview.layer-skill-contract`).
+A change to the journey list, the stack or the Playwright configuration needs the testing guide named in `project-info.sh get docs-map` (and the *Docs impact* line of the *End-to-end stack* facts section for a stack change); a new assertion alone is `none`. Report per the layer-skill contract (`project-info.sh get "layer-skill-contract#Documentation impact"`).

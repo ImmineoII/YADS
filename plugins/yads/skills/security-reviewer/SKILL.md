@@ -46,7 +46,7 @@ Report each finding as:
 - **What**: the concrete defect
 - **Exploit scenario**: what an attacker does with it, concretely — not "this could be a problem"
 - **Fix**: the minimal change that closes it
-- **Owner**: which skill should apply the fix, from *Which skill owns a finding* in the layer-skill contract (`project-info.sh get overview.layer-skill-contract`)
+- **Owner**: which skill should apply the fix, from *Which skill owns a finding* in the layer-skill contract (`project-info.sh get "layer-skill-contract#Which skill owns"`)
 
 If nothing is found, say so plainly — do not manufacture low-severity findings to have something to report.
 

@@ -63,7 +63,7 @@ Every feature of a batch is built by a build subagent, also when it is alone in 
 
 **Each prompt** is self-contained and:
 - names the skills to invoke with the `Skill` tool in order and, if the `Skill` tool is unavailable to it, tells it to read the `SKILL.md` in full and follow it;
-- tells it to locate and assess code with Graphify's `query_graph` tool (see `project-info.sh get overview.layer-skill-contract`), and in a later step to read the source for what the earlier steps added, because the graph does not hold it;
+- tells it to locate and assess code with Graphify's `query_graph` tool (see `project-info.sh get "layer-skill-contract#Finding and changing"`), and in a later step to read the source for what the earlier steps added, because the graph does not hold it;
 - gives the spec folder path, the project facts to read (`project-info.sh get overview`, `get layers`, `get design`), the design record and pages the spec names (a UI subagent must read the design first, must not call `uxui` for a change the record already covers, and reports back instead of guessing when none is named), its worktree directory and branch name, and the layers to run (as in the inline case);
 - **in a later step**, gives the finalized shapes of the features it depends on (from their reports) and says that their code is already in its worktree;
 - **with an early start**, says that the tests of that code are still running: it never borrows the main checkout, it reports a defect it finds in that code instead of fixing it, and when it turns out to need a generated file it commits what it has, stops and says so. It goes on in the same worktree once the tests are over;

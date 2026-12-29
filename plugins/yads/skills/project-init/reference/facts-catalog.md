@@ -4,7 +4,7 @@ What each `.project/facts/` file holds, who reads it, and what `/yads:project-in
 
 Write paths, commands and names as they are in this repository. A fact its capability disables is not written at all: it reads as `disabled (<capability>: <value>)`, and `capabilities.md` is how a skill tells "not used" from "not set up". A tool no capability covers and the project does not use still gets its key or section, with `none` and one line of why.
 
-Contents: capabilities · overview · layers · checks.tsv · checkout.tsv · git-flow · conventions · coding-standards · integrations · docs-map and the page registry · design · tooling · release · security · privacy · seed · layer-skill-contract · model-routing
+Contents: capabilities · overview · layers · checks.tsv · checkout.tsv · git-flow · conventions · coding-standards · integrations · docs-map and the page registry · design · tooling · release · security · privacy · seed · project-contract · model-routing
 
 ## capabilities.md
 
@@ -29,7 +29,7 @@ Contents: capabilities · overview · layers · checks.tsv · checkout.tsv · gi
 ## overview.md
 
 - **Read by:** almost every orchestrator (`implements`, `feature-design`, `release`, `docs`, `backend`).
-- **Keys:** `name`, `purpose` (one or two sentences: what the product is and for whom), `default-branch`, `layer-skill-contract: .project/facts/layer-skill-contract.md`, `work-notes-dir: .project/work`, `backlog: .project/features/backlog.md`, `backlog-done: .project/features/backlog-done.md`, `feature-specs-dir: .project/features/active`, `feature-archive-dir: .project/features/done`.
+- **Keys:** `name`, `purpose` (one or two sentences: what the product is and for whom), `default-branch`, `work-notes-dir: .project/work`, `backlog: .project/features/backlog.md`, `backlog-done: .project/features/backlog-done.md`, `feature-specs-dir: .project/features/active`, `feature-archive-dir: .project/features/done`.
 - **Sections:** `## Repository layout` (top-level folders, one line each: what lives there), optionally `## Cross-app rule` (how apps may depend on each other).
 - **Ask:** name and purpose (prefill from the README). **Detect:** the layout from `project-info.sh detect`.
 
@@ -136,9 +136,11 @@ Contents: capabilities · overview · layers · checks.tsv · checkout.tsv · gi
 - **Sections:** `## Rules`.
 - **Ask:** with `seed: on`, how it runs. With `seed: off`, nothing.
 
-## layer-skill-contract.md
+## project-contract.md (optional)
 
-Generic: copy `templates/facts/layer-skill-contract.md` as is; change it only when the project needs a different rule (the user says so).
+- **Read by:** every skill that reads a section of the layer-skill contract: `project-info.sh` prints the section of the same heading right after the contract's, marked as the project's.
+- **Format:** `## <heading exactly as in the contract>` (list them with `project-info.sh sections layer-skill-contract`), then only the rules that this project adds or changes, never a copy of the contract. Where the two differ, the project's rule wins. A heading the contract does not have is never read, and `requirements` warns about it.
+- **Ask:** nothing at set-up; write it only when the user states a rule that differs from the contract.
 
 ## model-routing.md
 

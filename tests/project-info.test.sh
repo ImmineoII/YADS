@@ -115,7 +115,7 @@ caps 'unit-tests: off' 'integration-tests: off' 'e2e: off'
 has "$(pi get 'layers#Tests')" "disabled"; has "$(pi get 'layers#Layers and commands')" "x"
 
 t "AC34 the wording of the fallback for an older script is in the contract"
-has "$(cat "$PLUGIN/skills/project-init/templates/facts/layer-skill-contract.md")" "Older facts script"
+has "$(cat "$PLUGIN/contract/layer-skill-contract.md")" "Older facts script"
 
 t "AC4 requirements follow the choice"
 R=$(fresh); all_caps
@@ -128,6 +128,36 @@ caps 'e2e: local'
 out=$(pi requirements); has "$out" "e2e-local-command"; has "$out" "e2e-dir"; hasnt "$out" "e2e-ci-gate"
 caps 'docs: markdown'
 out=$(pi requirements); has "$out" "integrations.docs-dir"; hasnt "$out" "docs-registry"
+
+t "the contract is read from the plugin, not from a copy in the project"
+K=$(fresh); PLUG="$TMP/plug in"; mkdir -p "$PLUG/contract"; printf '# C\n\n## Logging\n\nnew rule\n' >"$PLUG/contract/layer-skill-contract.md"
+ki() { (cd "$K" && .claude/scripts/project-info.sh "$@" 2>&1); }
+out=$(ki get "layer-skill-contract#Logging"); has "$out" "comes with the yads plugin"
+printf '# C\n\n## Logging\n\nold rule\n' >"$K/.project/facts/layer-skill-contract.md"
+out=$(ki get "layer-skill-contract#Logging"); has "$out" "old rule"
+export YADS_PLUGIN_ROOT="$PLUG"
+out=$(ki get "layer-skill-contract#Logging"); has "$out" "new rule"; hasnt "$out" "old rule"
+has "$(ki get layer-skill-contract)" "new rule"; has "$(ki sections layer-skill-contract)" "Logging"
+has "$(ki requirements)" "layer-skill-contract.md is not used any more"
+X="$K/.project/facts/project-contract.md"
+printf '# Ours\n\n## Logging\n\nour rule\n\n## Loging typo\n\nlost\n' >"$X"
+out=$(ki get "layer-skill-contract#Logging"); has "$out" "new rule"; has "$out" "our rule"; has "$out" "Rules of this project"; hasnt "$out" "lost"
+eq "$(grep -nE 'new rule|our rule' <<<"$out" | cut -d: -f2 | tr '\n' ' ')" "new rule our rule "
+has "$(ki get layer-skill-contract)" "our rule"; has "$(ki requirements)" "'Loging typo' is not a section of the contract"
+hasnt "$(ki get "layers#Tests")" "Rules of this project"
+printf '# Ours\n\n## Worktrees\n\nother\n' >"$X"; hasnt "$(ki get "layer-skill-contract#Logging")" "Rules of this project"
+rm "$X"; hasnt "$(ki get "layer-skill-contract#Logging")" "Rules of this project"
+rm "$K/.project/facts/layer-skill-contract.md"; hasnt "$(ki requirements)" "not used any more"
+has "$(ki get "layers#Tests")" "Tests"
+unset YADS_PLUGIN_ROOT
+mkdir -p "$K/.claude/contract"; printf '# C\n\n## Logging\n\ncopied setup\n' >"$K/.claude/contract/layer-skill-contract.md"
+has "$(ki get "layer-skill-contract#Logging")" "copied setup"
+
+t "the session-start hook gives the plugin's path and names outdated copies"
+start() { CLAUDE_PLUGIN_ROOT="$PLUGIN" CLAUDE_PROJECT_DIR="$K" CLAUDE_ENV_FILE="$TMP/env" bash "$PLUGIN/hooks/session-start.sh"; }
+eq "$(start)" ""; eq "$(. "$TMP/env"; printf '%s' "$YADS_PLUGIN_ROOT")" "$PLUGIN"
+echo '# old' >>"$K/.claude/scripts/project-info.sh"; has "$(start)" ".claude/scripts/project-info.sh"
+mv "$K/.project" "$K/.project-off"; eq "$(start)" ""
 
 t "AC4 the --setup-root form behaves the same"
 S=$(mktemp -d "$TMP/setup.XXXX"); cp -R "$R/.claude/skills" "$S/"; rm -rf "$R/.claude/skills"
@@ -248,7 +278,7 @@ while IFS= read -r f; do
 done <<<"$files"
 
 t "AC15 AC17 AC18 AC19 AC33 pr-manager's merge with no CI"
-pm=$(cat "$PLUGIN/skills/pr-manager/SKILL.md")
+pm=$(cat "$PLUGIN/skills/pr-manager/SKILL.md" "$PLUGIN/skills/pr-manager/reference/no-ci.md")
 for phrase in "Merge with no CI" "merge-base --is-ancestor" "Never call \`gh pr checks\`" "never route a failure to \`ci-fix\`" "scope: layer-full" "no automated check exists" "e2e-local-runs: build" "e2e-local-runs: merge"; do has "$pm" "$phrase"; done
 has "$(cat "$PLUGIN/skills/pr-manager/reference/merge-queue.md")" "applied to each branch after its rebase"
 
