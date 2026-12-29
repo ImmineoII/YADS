@@ -9,7 +9,8 @@
 #   main-checkout.sh release <kind>            delete the claim; `implement` only once the main checkout is put back
 #   main-checkout.sh borrow <commit> <feature> put the main checkout on a commit, detached; again for the same feature
 #                                              moves it to a new commit
-#   main-checkout.sh return                    put it back on its branch and delete the record
+#   main-checkout.sh return <feature>          put it back on its branch and delete the record; <feature> is the name it was
+#                                              borrowed with, so that no run puts back the borrow of another
 #   main-checkout.sh update                    fast-forward the local integration branch to origin's, or say in one line
 #                                              why it is left alone
 #   main-checkout.sh --help
@@ -24,6 +25,7 @@
 # checkout this runs from says which services a changed path concerns and how to recreate them (format in that file).
 # Environment (tests only): MAIN_CHECKOUT_TRIES and MAIN_CHECKOUT_WAIT, how often and how many seconds apart a
 # service is asked whether it answers.
+# Stays within bash 3.2 (a stock macOS shell): no associative arrays.
 set -uo pipefail
 
 EX_REFUSED=1
@@ -128,7 +130,7 @@ cmd_release() {
   need_kind "$1"
   if [[ ! -e "$CLAIM" ]]; then say "no $1 claim"; return; fi
   [[ "$1" != implement || ! -e "$RECORD" ]] \
-    || refuse "the main checkout is still borrowed for $(one_line "$(field "$RECORD" feature)"): put it back first (return)"
+    || refuse "the main checkout is still borrowed for $(one_line "$(field "$RECORD" feature)"): it must be put back first (return)"
   rm -f -- "$CLAIM" || refuse "cannot delete $CLAIM"
   say "released the $1 claim"
 }
@@ -182,7 +184,7 @@ cmd_borrow() {
   read_head
   if [[ -e "$RECORD" ]]; then
     read_record
-    [[ "$R_FEATURE" == "$feature" ]] || refuse "already borrowed for $R_FEATURE since $R_SINCE: put it back first (return)"
+    [[ "$R_FEATURE" == "$feature" ]] || refuse "already borrowed for $R_FEATURE since $R_SINCE: wait until that run puts it back"
     [[ -z "$BRANCH_NOW" && ( "$HEAD_NOW" == "$R_COMMIT" || "$HEAD_NOW" == "$R_FROM" ) ]] \
       || refuse "the main checkout is not on the borrowed commit ${R_COMMIT:0:12}: put it back first (return)"
     from="$HEAD_NOW"
@@ -223,10 +225,12 @@ undo_borrow() {
 }
 
 cmd_return() {
-  local output tip used
+  local output tip used feature="$1"
   if [[ ! -e "$RECORD" ]]; then say "not borrowed, nothing to put back"; return; fi
   need_lock
   read_record
+  [[ "$R_FEATURE" == "$feature" ]] \
+    || refuse "it is borrowed for $R_FEATURE since $R_SINCE, not for $(one_line "$feature"): only the run that borrowed it puts it back"
   read_head
   used="$R_COMMIT"
   if [[ -n "$BRANCH_NOW" && "$BRANCH_NOW" != "$R_BRANCH" ]]; then
@@ -255,12 +259,21 @@ cmd_return() {
 
 # --- Services that keep the old commit --------------------------------------------------------------------------------
 
-declare -a SERVICE_PATHS=() SERVICE_NAMES=()
-declare -A SERVICE_RUN=() SERVICE_HEALTH=()
+declare -a SERVICE_PATHS=() SERVICE_NAMES=() HEALTH_NAMES=() HEALTH_COMMANDS=()
+RUN_RUNNING="" RUN_SYNC="" RUN_RECREATE=""
 SERVICE_STATUS=0
 # Kept in the record, because a run can be cut short between the switch and the last answer: the services that ran before
 # it (one that the switch stopped still counts) and those not yet known to run the commit that is checked out.
 R_RUNNING="" R_PENDING=""
+
+# Prints the health command of a service (its last row wins), or fails when it has none.
+health_of() {
+  local i found=""
+  for (( i = 0; i < ${#HEALTH_NAMES[@]}; i++ )); do
+    [[ "${HEALTH_NAMES[i]}" == "$1" ]] && found="${HEALTH_COMMANDS[i]}"
+  done
+  [[ -n "$found" ]] && printf '%s' "$found"
+}
 
 # Reads checkout.tsv before the switch, which may replace it.
 read_services() {
@@ -270,17 +283,22 @@ read_services() {
     [[ -z "$kind" || "$kind" == \#* ]] && continue
     [[ -n "$name" && -n "$value" ]] || refuse "checkout.tsv: a row needs three columns: $kind $name"
     case "$kind" in
-      run) SERVICE_RUN[$name]="$value" ;;
+      run)
+        case "$name" in
+          running) RUN_RUNNING="$value" ;;
+          sync) RUN_SYNC="$value" ;;
+          recreate) RUN_RECREATE="$value" ;;
+        esac ;;
       health)
         [[ "$name" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || refuse "checkout.tsv: '$name' is not a service name"
-        SERVICE_HEALTH[$name]="$value" ;;
+        HEALTH_NAMES+=("$name"); HEALTH_COMMANDS+=("$value") ;;
       path) SERVICE_PATHS+=("$name"); SERVICE_NAMES+=("$value") ;;
       *) refuse "checkout.tsv: a row starts with run, health or path, not '$kind'" ;;
     esac
   done <"$table"
   for name in ${SERVICE_NAMES[@]+"${SERVICE_NAMES[@]}"}; do
     for value in $name; do
-      [[ -n "${SERVICE_HEALTH[$value]:-}" ]] || refuse "checkout.tsv: no health row for the service '$value'"
+      health_of "$value" >/dev/null || refuse "checkout.tsv: no health row for the service '$value'"
     done
   done
 }
@@ -319,14 +337,14 @@ answers() {
 unite() {
   local name seen=" "
   for name in $*; do
-    [[ -n "${SERVICE_HEALTH[$name]:-}" && "$seen" != *" $name "* ]] && seen+="$name "
+    [[ "$seen" != *" $name "* ]] && health_of "$name" >/dev/null && seen+="$name "
   done
   seen="${seen# }"
   printf '%s' "${seen% }"
 }
 
 is_running() {
-  [[ -z "${SERVICE_RUN[running]:-}" ]] || run_command "${SERVICE_RUN[running]//\{service\}/$1}" >/dev/null
+  [[ -z "$RUN_RUNNING" ]] || run_command "${RUN_RUNNING//\{service\}/$1}" >/dev/null
 }
 
 # Before a switch: adds to R_PENDING the services that a change between two commits leaves on old files, and to R_RUNNING
@@ -342,7 +360,7 @@ plan_refresh() {
 # After a switch: recreates the services of R_PENDING that ran before it, and waits until all of them answer. Leaves in
 # R_PENDING those that do not, and sets SERVICE_STATUS.
 refresh_services() {
-  local service step output failed=""
+  local service step command output failed=""
   local -a recreated=()
   for service in $R_PENDING; do
     if [[ " $R_RUNNING " != *" $service "* ]]; then
@@ -350,15 +368,16 @@ refresh_services() {
       continue
     fi
     for step in sync recreate; do
-      [[ -n "${SERVICE_RUN[$step]:-}" ]] || continue
-      output="$(run_command "${SERVICE_RUN[$step]//\{service\}/$service}")" && continue
+      if [[ "$step" == sync ]]; then command="$RUN_SYNC"; else command="$RUN_RECREATE"; fi
+      [[ -n "$command" ]] || continue
+      output="$(run_command "${command//\{service\}/$service}")" && continue
       say "$service: $step failed: $output"
       # A crashed service cannot sync; recreating it does the same. Its health decides.
     done
     recreated+=("$service")
   done
   for service in ${recreated[@]+"${recreated[@]}"}; do
-    if answers "${SERVICE_HEALTH[$service]}"; then say "$service: recreated, answers"
+    if answers "$(health_of "$service")"; then say "$service: recreated, answers"
     else
       say "$service: DOES NOT ANSWER after it was recreated: nothing it runs proves this commit"
       failed+=" $service" SERVICE_STATUS="$EX_SERVICE"
@@ -431,9 +450,10 @@ main() {
   (( $# == 0 )) || shift
   case "$command" in
     -h|--help) usage; return ;;
-    path|status|return|update) need_arguments $# 0 "$command takes no argument" ;;
+    path|status|update) need_arguments $# 0 "$command takes no argument" ;;
     claim|step) need_arguments $# 2 "$command <design|implement> <text>" ;;
     release) need_arguments $# 1 "release <design|implement>" ;;
+    return) need_arguments $# 1 "return <feature>, the name it was borrowed with" ;;
     borrow) need_arguments $# 2 "borrow <commit> <feature>" ;;
     *) wrong_usage "unknown command '$command'" ;;
   esac

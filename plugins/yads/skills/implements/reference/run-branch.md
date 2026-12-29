@@ -86,8 +86,6 @@ A batch record with the state `joined` is never resumed by itself: its group is 
 
 ## Clean up after the merge
 
-From the main checkout, after `git fetch --prune origin`:
+From the main checkout, with the command of `pr-manager/reference/merge.md`, *7. Clean up after each merge*: the run branch, and each group's branch at its *Joined head* (for a batch, also its delivered feature branches at theirs): `<run branch> <group branch>=<joined head> <feature branch>=<joined head>...`. When the run branch does not pass, nothing is removed.
 
-1. `git cherry origin/<integration> <run branch>` prints no `+` line (an empty commit does not count). Otherwise delete nothing and keep the record.
-2. Each group's branch is at its *Joined head*. For a batch, also check its feature branches (`batch-branch.md`, *Clean up after the merge*, point 2). Do not use `git cherry` on a group branch: the rebase may have changed its patches. One that has moved is kept and reported.
-3. Remove the worktrees (never `--force`) and branches of the groups that pass, the run worktree, the run branch remotely and locally, the batch records of the joined groups, then the record of this run.
+Delete the batch records of the joined groups, then the record of this run, once all these branches are gone. What was kept is reported, and its record stays.

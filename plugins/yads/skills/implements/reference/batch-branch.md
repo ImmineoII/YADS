@@ -168,11 +168,9 @@ Let the build subagents that are running finish and commit in their own worktree
 
 Run it from the main checkout (`cd` there first: a worktree cannot be removed from inside), without switching its branch.
 
-1. `git fetch --prune origin`. `git cherry origin/<integration> <batch>` must print no `+` line. An empty commit carries no change, so it does not count.
-2. For each **delivered** feature, of every step, `git rev-parse <feature branch>` must equal its joined head. Do not use `git cherry` on a feature branch: after a squash its commits have no match.
-3. When both hold: `git worktree remove <dir>`, then `git branch -D <feature branch>`. Never `--force` a worktree that holds changes. Then `git worktree prune`.
-4. Remove the batch worktree the same way, delete the batch branch remotely and locally, and then the record.
-5. Any branch that fails a check is kept and reported with the reason, and so is a left-out feature's branch. If the batch branch itself fails step 1, delete nothing and keep the record.
+1. Run the command of `pr-manager/reference/merge.md`, *7. Clean up after each merge*, with the batch branch and each **delivered** feature of every step at its *Joined head*: `<batch> <feature branch>=<joined head>...`. It checks the batch branch against the integration branch and each feature against that commit; when the batch branch does not pass, it removes no feature.
+2. A left-out feature's branch is not named: it stays, and is reported.
+3. Delete the record once the batch branch and all the named branches are gone. Otherwise keep it, and report what was kept and why.
 
 ## Report
 

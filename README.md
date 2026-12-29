@@ -1,11 +1,11 @@
 # YADS
 
-Workflow skills and agents for [Claude Code](https://claude.com/claude-code): describe a feature, approve its spec, and
+**Yet Another Developers Skillset**: workflow skills and agents for [Claude Code](https://claude.com/claude-code): describe a feature, approve its spec, and
 have it built, tested, reviewed and delivered as a pull request, with the project's history kept in the repository.
 
 | Plugin | What it adds |
 |---|---|
-| `yads` | 27 skills, 11 agents, a guard on Bash commands (only in repositories set up with `/yads:project-init`) and an optional commit check |
+| `yads` | 27 skills, 11 agents, a guard on Bash commands and checks after edits (only in repositories set up with `/yads:project-init`), and an optional commit check |
 | `call-inspector` (optional) | A side pane with the skills, tools and agents the session used, and how full the context is |
 
 ## Install
@@ -77,8 +77,7 @@ More detail: [yads](plugins/yads/README.md) and [call-inspector](plugins/call-in
 
 ## Contributing
 
-The two plugin folders are generated: every export replaces them. Please open an issue rather than a pull request that
-changes them.
+Issues and pull requests are welcome. Before you open a pull request, run the tests: `for t in tests/*.test.sh; do bash "$t"; done`.
 
 ## License
 

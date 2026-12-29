@@ -1,7 +1,7 @@
 # YADS
 
-Generic Claude Code setup: workflow skills (feature design, layered implementation, tests, reviews, pull requests,
-docs, project memory), the agents they spawn, two hooks (a guard on Bash commands, and the edit checks listed in the repository's `.project/facts/checks.tsv`) and a commit check for the repository's git
+**Yet Another Developers Skillset.** Generic Claude Code setup: workflow skills (feature design, layered implementation, tests, reviews, pull requests,
+docs, project memory), the agents they spawn, three hooks (a guard on Bash commands, the edit checks listed in the repository's `.project/facts/checks.tsv`, and one at session start, below) and a commit check for the repository's git
 `pre-commit`. Nothing in it is specific to a project: each repository describes itself in `.project/facts/`, read by
 the skills through `.claude/scripts/project-info.sh`.
 
@@ -24,6 +24,22 @@ the skills through `.claude/scripts/project-info.sh`.
 
 Skills are listed as `yads:<name>`. The same files also work copied into a repository's `.claude/` folder;
 the commands then have no `yads:` prefix (`/implements`).
+
+## Shared rules
+
+The rules that all skills share (worktrees, tests, documentation, review severity, which skill owns a finding) are in
+`contract/layer-skill-contract.md`. They come with the plugin and are not copied into a repository. To add or change a
+rule for one repository, write it in `.project/facts/project-contract.md` under the same heading: skills read it right
+after the shared rule, and it wins where the two differ.
+
+The session-start hook tells the scripts where the plugin is installed, and Claude when a script copied into
+`.claude/` differs from the plugin's: run `/yads:project-init` to update it.
+
+## Clean-up after a merge
+
+`scripts/clean-branches.sh` removes the worktree and the local branch of each branch it is given, only when the
+integration branch on the remote holds all its changes. It keeps anything else and says why, never forces and never
+pushes. `--dry-run` shows what it would do.
 
 ## Commit check
 

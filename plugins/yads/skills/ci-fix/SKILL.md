@@ -13,7 +13,7 @@ First, `.claude/scripts/project-info.sh capability ci`: with `none`, do nothing 
 
 CI problems are not one kind of work: a red typecheck, a failing test, a migration drift and a hung cache service each belong to a different skill. This skill does not fix things itself; it **finds out what failed, classifies it, and leans on the skill that owns that kind of problem**, then proves the pipeline is green again.
 
-Read (once per conversation, then reuse) `.claude/scripts/project-info.sh get "layer-skill-contract#Lean sessions"`, `.claude/scripts/project-info.sh get git-flow` (branches, merge), `get "layers#Layers and commands,Rules for running"` (running checks), `get "tooling#CI failure"` (job classification table) and the CI README named in `get integrations.ci-docs` (job names, stages, what each job runs) first.
+Read (once per conversation, then reuse) `.claude/scripts/project-info.sh get "layer-skill-contract#Lean sessions,Worktrees,Which skill owns"`, `.claude/scripts/project-info.sh get git-flow` (branches, merge), `get "layers#Layers and commands,Rules for running"` (running checks), `get "tooling#CI failure"` (job classification table) and the CI README named in `get integrations.ci-docs` (job names, stages, what each job runs) first.
 
 ## 1. Find the failure
 
@@ -37,7 +37,7 @@ Classify the failing job with the table *CI failure classification* in `project-
 
 ## 3. Fix on the right branch
 
-Started by the user, work on the branch checked out in the main checkout, and before switching or editing check that it is not borrowed (layer-skill contract, *Worktrees and the main checkout*). A branch that is checked out in a worktree (`git worktree list`) is fixed there, and its checks run borrowed.
+Started by the user, work on the branch checked out in the main checkout, and before switching or editing check that it is not borrowed; when it is, wait as the layer-skill contract says (*In the main checkout itself*). A branch that is checked out in a worktree (`git worktree list`) is fixed there, and its checks run borrowed.
 
 - Failure on a PR: fix **on that PR's branch**, small conventional commits (`fix(ci): ...` for tooling, otherwise the owning skill's type); the PR updates, no new PR.
 - Failure on the integration branch itself (a merge broke it): create a fix branch from it, in a worktree as `debug` does (*Pre-work*, point 2), and take it through the `pr-manager` skill, without pushing it before that (`pr-manager` makes the first push).
@@ -58,7 +58,7 @@ GitHub server (`mcp__github__*`): run, job and annotation data when available; `
 
 - Read the first failure in the log, not the last: later errors are usually its consequence.
 - Reproduce locally with the same command and the same inputs before pushing; a push per guess is slow and noisy.
-- Classify before acting: infrastructure flake, real regression, stale test, or a pipeline change. Each has a different fix.
+- Classify before acting: infrastructure, flaky, a real regression, a stale test, or a pipeline change. Each has a different fix.
 - A flake is a bug in the pipeline or the test: a proven cause is fixed the first time, an unknown one is recorded and investigated when it repeats.
 - Keep the fix on the failing PR's branch and as small as the failure; a CI fix is not the place for cleanups.
 - State the evidence for "fixed": the run id and the job that went green.
