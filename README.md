@@ -5,7 +5,7 @@ have it built, tested, reviewed and delivered as a pull request, with the projec
 
 | Plugin | What it adds |
 |---|---|
-| `yads` | 27 skills, 11 agents, a guard on Bash commands and checks after edits (only in repositories set up with `/yads:project-init`), and an optional commit check |
+| `yads` | 28 skills, 11 agents, a guard on Bash commands and checks after edits (only in repositories set up with `/yads:project-init`), and an optional commit check |
 | `call-inspector` (optional) | A side pane with the skills, tools and agents the session used, and how full the context is |
 
 ## Install
