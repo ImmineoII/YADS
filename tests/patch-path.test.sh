@@ -230,6 +230,11 @@ blocked "F295 AC14 through cd" "cd .claude && sed -i s/a/b/ CLAUDE.md"
 blocked "F295 AC14 through cd to the folder above" "cd .project && sed -i s/a/b/ facts/x.md"
 blocked "F295 AC14 through .." "echo x > .project/memory/../facts/x"
 blocked "F295 AC14 upper case" "echo x > .Claude/x"
+blocked "project skills: a write into one" 'echo x > .project/skills/a/SKILL.md'
+blocked "project skills: sed in place" "sed -i s/a/b/ .project/skills/a/SKILL.md"
+blocked "project skills: the target cannot be told" 'f=.project/skills/a/SKILL.md; echo x > "$f"'
+allowed "project skills: reading one beside another write" 'cat .project/skills/a/SKILL.md > src/out.txt'
+allowed "project skills: the script that installs one" 'bash /opt/yads/scripts/project-skills.sh install /tmp/x/a a'
 blocked "F295 AC14 a python heredoc" $'python3 - <<\'EOF\'\np = ".project/facts/x"\nopen(p, "w").write("x")\nEOF'
 blocked "F295 AC14 a /tmp variable that a loop gives another value" $'python3 - <<\'EOF\'\np = "/tmp/list"\nfor p in [".github/x"]:\n  open(p, "w").write("x")\nEOF'
 blocked "F295 AC14 a /tmp variable that a parameter hides" $'node - <<\'EOF\'\nconst p = "/tmp/list"\n[".github/x"].forEach((p) => fs.writeFileSync(p, ""))\nEOF'

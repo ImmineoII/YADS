@@ -27,4 +27,4 @@ Read by `feature-design` step 4, after the codebase has been read.
 
   A row whose skill is off for this project (`project-info.sh capability`) is not consulted: the need goes back to the user as a question (`feature-design`, opening paragraph).
 
-  The routing table "Which skill owns a finding" in `project-info.sh get "layer-skill-contract#Which skill owns"` is the source for who owns what; when a row is missing there, ask the user rather than guess. A feature that crosses layers lists them in dependency order (`db` → `backend` → `frontend`, tooling independent), which is the order `/yads:implements` builds them.
+  The routing table "Which skill owns a finding" in `project-info.sh get "layer-skill-contract#Which skill owns"` is the source for who owns what; when a row is missing there, do not guess: `project-skills` asks the user (`gap: <what is missing>`). A feature that crosses layers lists them in dependency order (`db` → `backend` → `frontend`, tooling independent), which is the order `/yads:implements` builds them.

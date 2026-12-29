@@ -4,7 +4,7 @@
 # Exit 0 lets the command run; exit 2 blocks it and the stderr message goes back to Claude.
 # Refused:
 #   - a write (sed -i, perl -i, a redirection, tee, a python or node script) to a protected file: .env, .env.*,
-#     .claude/, .github/, .githooks/, .project/facts/. Those change only through Edit and Write, where their permission
+#     .claude/, .github/, .githooks/, .project/facts/, .project/skills/. Those change only through Edit and Write, where their permission
 #     prompts and deny rules apply. Reading, running or mentioning one beside a write to another file is fine.
 #   - a write whose target cannot be told (a variable, a glob, xargs, a path a script computes), when the command names
 #     a protected file or folder anywhere or runs inside one.
@@ -312,7 +312,7 @@ without_plain_paths() {
 unclear_target() { [[ -z "$1" || "$1" == *['$`*?[{']* || "$1" == *___* ]]; }
 
 block() {
-  echo "Blocked: $1. Protected files (.env, .env.*, .claude/, .github/, .githooks/, .project/facts/) change only with the Edit tool (or Write for a new file); other project files may be changed with sed or a script too. When the target of a write is a variable, a glob or computed, a protected name anywhere in the command counts: write the target out, or make this change with Edit; do not reword the command to pass this check. Scratch output can go to /tmp/." >&2
+  echo "Blocked: $1. Protected files (.env, .env.*, .claude/, .github/, .githooks/, .project/facts/, .project/skills/) change only with the Edit tool (or Write for a new file); other project files may be changed with sed or a script too. When the target of a write is a variable, a glob or computed, a protected name anywhere in the command counts: write the target out, or make this change with Edit; do not reword the command to pass this check. Scratch output can go to /tmp/." >&2
   exit 2
 }
 
@@ -323,7 +323,7 @@ block_commit() {
 
 block_apply() {
   echo "Blocked: git apply: $1. The patch path allows only \`git apply [--check|--stat|--numstat|-v|-R|--index|--cached] /tmp/<file>.patch\`" \
-    "as a command of its own, for a patch touching nothing under .claude/, .github/, .githooks/ or .project/facts/ and no .env file;" \
+    "as a command of its own, for a patch touching nothing under .claude/, .github/, .githooks/, .project/facts/ or .project/skills/ and no .env file;" \
     "make any other change with the Edit tool (or Write for a new file)." >&2
   exit 2
 }
@@ -369,6 +369,7 @@ protected_path() {
     */.github/*) printf '%s is under .github/\n' "$1" ;;
     */.githooks/*) printf '%s is under .githooks/\n' "$1" ;;
     */.project/facts/*) printf '%s is under .project/facts/\n' "$1" ;;
+    */.project/skills/*) printf '%s is under .project/skills/\n' "$1" ;;
     */.env | */.env.*) printf '%s is a .env file\n' "$1" ;;
     */.git/config | */.git/hooks/*) printf '%s can turn off the commit check\n' "$1" ;;
   esac
@@ -396,8 +397,8 @@ protected_name() {
   tr -d '\\' <<<"$text" \
     | sed -E -e 's/:[-=+]/ /g' -e 's#/+#/#g' -e 's#/(\./)+#/#g' -e ':up' -e "s#(^|[^A-Za-z0-9_./-])[A-Za-z0-9_.-]*[A-Za-z0-9_-]/\.\./#\1#" -e 't up' \
       -e "s#/[A-Za-z0-9_.-]*[A-Za-z0-9_-]/\.\./#/#" -e 't up' \
-    | grep -oE '(^|[^]}a-z0-9_.?)-])\.env(\.[a-z0-9_.*-]+)?([^a-z0-9_-]|$)|(^|[^a-z0-9_.-])(\.claude|\.github|\.githooks|\.project/facts)([^a-z0-9_.-]|$)' \
-    | sed -nE '1s#^.*(\.env[a-z0-9_.*-]*|\.claude|\.github|\.githooks|\.project/facts).*$#\1#p'
+    | grep -oE '(^|[^]}a-z0-9_.?)-])\.env(\.[a-z0-9_.*-]+)?([^a-z0-9_-]|$)|(^|[^a-z0-9_.-])(\.claude|\.github|\.githooks|\.project/facts|\.project/skills)([^a-z0-9_.-]|$)' \
+    | sed -nE '1s#^.*(\.env[a-z0-9_.*-]*|\.claude|\.github|\.githooks|\.project/facts|\.project/skills).*$#\1#p'
 }
 
 # Prints the first symlink on a repository-relative path (a folder or the file itself), if any: an unchanged

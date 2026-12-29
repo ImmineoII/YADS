@@ -68,7 +68,7 @@ Spec, backlog, archive, `result.md` and memory changes ride on the PR that deliv
 ## Phase A — Development
 
 1. **Check the dependencies.** A `Depends` id that is not in `backlog.md` is looked up in `backlog-done.md`: there, it is finished; in neither, the feature is `blocked` with "unknown dependency <id>" in the report. A single feature whose dependency is unfinished and has no open PR is not built: give the `/yads:implements` command that includes the dependency when it is `todo`, or else its run or block reason.
-2. **Plan:** print it and start. When nothing can be built, start nothing and say why. An unclear base branch is a doubt: ask.
+2. **Plan:** print it and start. When nothing can be built, start nothing and say why. A part of a spec that needs specialist knowledge no available skill has, and that its `Skills consulted` line does not settle: run `project-skills` with `gap: <what is missing>` before building. An unclear base branch is a doubt: ask.
 3. **Build.** Create the worktree (*Git branch policy*), set the feature `in-progress` in the index there, read the project's lessons for the layers of the spec (`"${YADS_PLUGIN_ROOT:-.claude}/scripts/lessons.sh" for <layer skills>`), then:
    - **One feature → in this context, no subagent.** One `Skill` call per layer, only the layers of the spec's Architecture section, in dependency order (its `Skills consulted` line gives owner and order), carrying each layer's finalized shapes forward:
      - **data model** → `db`; **API / shared types** → `backend`, against the finalized schema; **frontend** → `frontend`, against the finalized contract and the `uxui` spec named in the spec;
@@ -77,6 +77,7 @@ Spec, backlog, archive, `result.md` and memory changes ride on the PR that deliv
      - Pass each skill the absolute worktree folder, and "do not log to memory yourself and do not write to the docs tool; just report `Docs impact:`".
      - Tests, typecheck, lint, migrations and browser checks run in the borrowed main checkout: one borrow per layer and its fix loop, not one per command, because each switch reloads the dev servers.
    - **A batch → one build subagent per feature, step by step:** `reference/batch-steps.md`, *Build a step*. This is the only case that spawns build subagents.
+   - **Project skills** that the `Skills consulted` line names run beside the skill of their layer; a build subagent gets their names and paths in its prompt.
    - **Self-check**, once per feature, after its last layer: follow `reference/self-check.md` (the feature's own diff, four questions), fix what it finds and test it. Its `Self-check:` lines go in `result.md`; an open point is put to the user before the feature counts as built.
    - **Done when:** every acceptance criterion is implemented; the self-check is done; lint and typecheck pass; changes are committed (one commit per logical unit, `type(scope): description`); no debug code, dead code, `console.log`s or TODOs remain.
 4. Collect per feature: changed files (`git diff --name-only <base>...HEAD`; base = the integration branch, the dependency's branch for a stacked feature, or the step base in a batch), commits, spec path.

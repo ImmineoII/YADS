@@ -47,6 +47,17 @@ change before they write code. A mistake that comes back is counted, and a check
 
 The lessons are in `.project/memory/lessons.md`. They stay in the project: nothing is sent anywhere.
 
+## Skills of the project
+
+When a task needs specialist knowledge that no skill has, such as a payment provider, Claude says so before it builds
+and asks: create a skill, look for one on the web, or go on without. `/yads:project-skills` does the same on request,
+and has `list`, `update <name>` and `remove <name>`.
+
+They live in `.project/skills/`, with a link in `.claude/skills/`, and are committed with the project. From the web, you
+choose among up to three candidates; the chosen one is downloaded to a temporary folder, checked and read in full, and
+enters the project only after you confirm. It is never updated by itself. That lowers the risk but does not remove it:
+a skill can make Claude run commands, so import only from sources you trust.
+
 ## Clean-up after a merge
 
 `scripts/clean-branches.sh` removes the worktree and the local branch of each branch it is given, only when the
@@ -65,7 +76,7 @@ refuses an error in the commit's own files, and an edit runs only the checks set
 ## Changing files
 
 `Edit` and `Write` for single changes and for protected files (`.env`, `.env.*`, `.claude/`, `.github/`, `.githooks/`,
-`.project/facts/`); `sed` or a script for the same change in several places, followed by a look at `git diff`. The
+`.project/facts/`, `.project/skills/`); `sed` or a script for the same change in several places, followed by a look at `git diff`. The
 guard works only in a repository with a `.project/facts/` folder. It refuses a Bash command that writes a protected file,
 and a write outside the project, `/tmp/` and `/dev/`. Reading, running or mentioning a protected file beside another
 write is fine, unless the target of that write cannot be told (a variable, a glob, `xargs`): then the mention counts.

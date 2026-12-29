@@ -27,12 +27,12 @@ Tell each to give every finding a severity from *Review severity* and a confiden
 **Small change.** `code-review` runs at `low` effort only when **all** of this holds, read from `git diff --numstat --no-renames <base>...<head>` and the diff itself:
 - at most 40 changed lines (added plus removed) in at most 3 files, leaving out tests, `.project/` and documentation;
 - none of the three reviewer agents above is triggered;
-- it touches no schema or migration, dependency or lockfile, workflow, container or environment file, script, hook, or code shared by several layers or apps;
+- it touches no schema or migration, dependency or lockfile, workflow, container or environment file, script, hook, skill of the project (`.project/skills/`), or code shared by several layers or apps;
 - it is one fix or one feature: not a batch, a group of a run, a PR by another author, or a review the user asked for.
 
 In doubt it is not small. Only the effort changes: the other reviewers, the fix pass, the re-check and the tests stay. The record says `light review: <lines> lines, <files> files`. When the fixes make the branch larger than this, `code-review` runs once more at `medium`, on the whole range.
 
-**A branch that changes its own reviewers.** Where the setup was copied into `.claude/`, the reviewers run from the checked-out branch; with the plugin they come from the plugin, but still read the branch's `.project/facts/` and `.claude/scripts/`. When the range changes a reviewer agent, the `pr-manager`, `release`, `design-system` or `code-review` skill, the layer-skill contract, `project-contract.md`, `security.md`, `model-routing.md`, the hooks, the settings files or `project-info.sh`, the PR description opens with "reviewed with its own changed review instructions".
+**A branch that changes its own reviewers.** Where the setup was copied into `.claude/`, the reviewers run from the checked-out branch; with the plugin they come from the plugin, but still read the branch's `.project/facts/` and `.claude/scripts/`. When the range changes a reviewer agent, the `pr-manager`, `release`, `design-system` or `code-review` skill, the layer-skill contract, `project-contract.md`, a skill in `.project/skills/`, `security.md`, `model-routing.md`, the hooks, the settings files or `project-info.sh`, the PR description opens with "reviewed with its own changed review instructions".
 
 **A batch branch** (`implements/reference/batch-branch.md`) gets one review of its whole range. Name with each finding the feature it belongs to (the `Feature:` trailer of the commit that brought the lines), or `batch` for a problem between features; its fix commits carry the same trailer. The fixes made while its steps were tested belong to the range and are not a fix pass.
 

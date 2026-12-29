@@ -33,7 +33,7 @@ There is no CI: run the suites before every commit. They use throw-away reposito
 
 ## Rules for changes
 
-- **Bash 3.2** (stock macOS) for `project-info.sh`, `main-checkout.sh`, `clean-branches.sh` and `lessons.sh`: no associative arrays, and guard empty arrays under `set -u`. macOS also has no `flock`. Only `check-commit.sh` may need 4.4.
+- **Bash 3.2** (stock macOS) for `project-info.sh`, `main-checkout.sh`, `clean-branches.sh`, `lessons.sh` and `project-skills.sh`: no associative arrays, and guard empty arrays under `set -u`. macOS also has no `flock`. Only `check-commit.sh` may need 4.4.
 - **`hooks/guard-bash-writes.sh` is a security boundary.** Every change to it needs cases in `tests/patch-path.test.sh`, both allowed and blocked.
 - **Say a rule once**, where it applies: in the skill, or in the contract when several skills need it. Text needed only in some runs goes in the skill's `reference/` folder, read at that moment. Splitting text that every run reads saves nothing.
 - **Section names are links.** Files cite each other's headings and bold lead-ins as *Heading*, and steps by number. Before renaming or renumbering one, search all of `plugins/yads` for it.

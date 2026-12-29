@@ -5,7 +5,7 @@ have it built, tested, reviewed and delivered as a pull request, with the projec
 
 | Plugin | What it adds |
 |---|---|
-| `yads` | 28 skills, 11 agents, a guard on Bash commands and checks after edits (only in repositories set up with `/yads:project-init`), and an optional commit check |
+| `yads` | 29 skills, 11 agents, a guard on Bash commands and checks after edits (only in repositories set up with `/yads:project-init`), and an optional commit check |
 | `call-inspector` (optional) | A side pane with the skills, tools and agents the session used, and how full the context is |
 
 ## Install
@@ -59,6 +59,7 @@ to see what is missing.
 | Review and deliver a branch | `/yads:pr-manager` |
 | Fix a red CI run | `/yads:ci-fix` |
 | Prepare a release | `/yads:release` |
+| Add a skill this project needs | `/yads:project-skills` with a link, or what it should do; Claude also asks when it notices one is missing |
 | Make sure a mistake does not return | `/yads:learn never edit an applied migration`; `/yads:learn list` shows them all |
 | Find out what was done, and why | `/yads:memory what did we do about login?` |
 
