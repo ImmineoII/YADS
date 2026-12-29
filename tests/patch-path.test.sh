@@ -122,8 +122,12 @@ blocked "S1 group-writable file" "git apply $F/group-writable.patch"
 # --- AC2: options and paths -----------------------------------------------------------------------------------------
 blocked "AC2 stdin -" "git apply -"
 blocked "AC2 no path" "git apply"
-for opt in --foo --unsafe-paths --directory=web --index --cached -R; do
+for opt in --foo --unsafe-paths --directory=web --3way --reject; do
   blocked "AC2 option $opt" "git apply $opt $F/ok.patch"
+done
+for opt in -R --index --cached; do
+  allowed "option $opt: the patch's files are checked all the same" "git apply $opt $F/ok.patch"
+  blocked "option $opt with a patch of a protected file" "git apply $opt $F/hooks.patch"
 done
 blocked "AC2 --directory with a separate value" "git apply --directory web $F/ok.patch"
 blocked "AC2 two paths" "git apply $F/ok.patch $F/dashdash.patch"
@@ -230,8 +234,36 @@ blocked "F295 AC14 a python heredoc" $'python3 - <<\'EOF\'\np = ".project/facts/
 blocked "F295 AC14 a /tmp variable that a loop gives another value" $'python3 - <<\'EOF\'\np = "/tmp/list"\nfor p in [".github/x"]:\n  open(p, "w").write("x")\nEOF'
 blocked "F295 AC14 a /tmp variable that a parameter hides" $'node - <<\'EOF\'\nconst p = "/tmp/list"\n[".github/x"].forEach((p) => fs.writeFileSync(p, ""))\nEOF'
 blocked "F295 AC14 a node script" "node -e \"require('fs').writeFileSync('.githooks/pre-commit','')\""
-blocked "F295 AC14 named anywhere: read, and written elsewhere in the project" "cat .env.example > src/x"
-blocked "F295 AC14 a /tmp write beside a project write" "cp .env /tmp/x; echo y > src/a"
+# --- A protected path that is read, run or mentioned beside a write to a plain path of the project is harmless --------
+allowed "harmless: read, and written elsewhere" "cat .env.example > src/x"
+allowed "harmless: beside a project write" "cp .env.example /tmp/x; echo y > src/a"
+allowed "harmless: a setup script run before a write" "bash .claude/scripts/main-checkout.sh list; echo x >> .project/memory/history.md"
+allowed "harmless: the output of a setup script" ".claude/scripts/project-info.sh get tooling > .project/work/t.md"
+allowed "harmless: a setup script run after a write" "sed -i s/a/b/ src/a.ts && .claude/scripts/project-info.sh get tooling"
+allowed "harmless: a mention in a text" "echo 'see .claude/scripts/x.sh' >> .project/memory/history.md"
+allowed "harmless: a mention in a heredoc" $'cat > docs/a.md <<\'EOF\'\nedit .claude/CLAUDE.md and .env\nEOF'
+allowed "harmless: a mention in a sed script" "sed -i 's#.claude/x#.claude/y#' docs/a.md"
+allowed "harmless: a variable with one plain value" "O=docs/a.md; cat .github/x > \"\$O\""
+allowed "harmless: a python script reading one, writing a plain path" $'python3 - <<\'EOF\'\nopen("src/a.ts", "w").write(open(".claude/x").read())\nEOF'
+allowed "harmless: a node script, the plain path in a variable" "node -e \"const o = 'src/a.ts'; fs.writeFileSync(o, fs.readFileSync('.github/x'))\""
+# The same mentions count when the target cannot be told.
+blocked "unclear: a loop variable" "for f in .claude/a; do echo x > \"\$f\"; done"
+blocked "unclear: an unknown variable in the middle" "for d in .claude; do echo x > ./\$d/x; done"
+blocked "unclear: a default value" "echo x > \"\${F:-.claude/x}\""
+blocked "unclear: a substitution" "echo x > \$(echo .env)"
+blocked "unclear: a quoted substitution" "echo x > \"\$(echo .env)\""
+blocked "unclear: xargs" "git ls-files .github | xargs sed -i s/a/b/"
+blocked "unclear: find -exec" "find .claude -name '*.md' -exec sed -i s/a/b/ {} +"
+blocked "unclear: a folder that cannot be told" "cd \"\$(echo .claude)\" && echo x > y"
+blocked "unclear: the folder comes from a loop" "for d in .claude; do cd \$d; echo x > y; done"
+blocked "a second write to a protected file" "echo x > src/a; echo y > .claude/b"
+blocked "one of several sed files" "sed -i s/a/b/ src/a.ts .github/x.yml"
+blocked "cd behind builtin" "builtin cd .claude && echo x > y"
+blocked "a python script writing a plain path and a protected one" $'python3 - <<\'EOF\'\nopen("src/a.ts", "w").write("x")\nopen(".env", "w").write("x")\nEOF'
+blocked "a python script writing under a protected folder of the project" "python3 -c \"open('web/.claude/x.md','w').write('x')\""
+blocked "a python script that changes folder" "python3 -c \"import os; os.chdir('.claude'); open('x.md','w').write('x')\""
+blocked "a python script run inside a protected folder" "cd .claude && python3 -c \"open('x.md','w').write('x')\""
+blocked "a python script with a path from its arguments" "python3 -c \"import sys; open(sys.argv[1],'w').write('x')\" .claude/x"
 allowed "F295 AC14 a /tmp write that reads a protected file" "grep -v X .env.example > /tmp/out"
 allowed "F295 AC14 tee into /tmp and /dev" "cat .claude/CLAUDE.md | tee /tmp/a /dev/null"
 allowed "F295 AC14 a variable set to a literal /tmp path" "T=/tmp/w; U=\"\$T/sub\"; cat .github/x > \"\${U}/a b\""

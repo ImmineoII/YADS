@@ -38,10 +38,11 @@ refuses that.
 
 `Edit` and `Write` for single changes and for protected files (`.env`, `.env.*`, `.claude/`, `.github/`, `.githooks/`,
 `.project/facts/`); `sed` or a script for the same change in several places, followed by a look at `git diff`. The
-guard works only in a repository with a `.project/facts/` folder, and refuses a Bash command that writes files and names a protected one, and a write outside the project, `/tmp/` and
-`/dev/`.
+guard works only in a repository with a `.project/facts/` folder. It refuses a Bash command that writes a protected file,
+and a write outside the project, `/tmp/` and `/dev/`. Reading, running or mentioning a protected file beside another
+write is fine, unless the target of that write cannot be told (a variable, a glob, `xargs`): then the mention counts.
 
-A patch of your own goes through `git apply [--check|--stat|--numstat|-v] /tmp/<file>.patch`, alone, for a file in
+A patch of your own goes through `git apply [--check|--stat|--numstat|-v|-R|--index|--cached] /tmp/<file>.patch`, alone, for a file in
 folders only you can write (no symlink), touching no protected file. From the repository root (below it, only that folder's files change), run
 `git apply --check /tmp/<file>.patch`, then `git apply /tmp/<file>.patch`, then the checks on the patched files
 with the plugin's `scripts/check-files.sh`:

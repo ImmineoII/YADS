@@ -3,16 +3,18 @@
 # Acts only in a project set up with YADS (one with a .project/facts/ folder); anywhere else every command runs.
 # Exit 0 lets the command run; exit 2 blocks it and the stderr message goes back to Claude.
 # Refused:
-#   - a command that writes files (sed -i, perl -i, a redirection, tee, a python or node script) and names a protected
-#     file or folder anywhere, or runs inside one: .env, .env.*, .claude/, .github/, .githooks/, .project/facts/. Those
-#     change only through Edit and Write, where their permission prompts and deny rules apply.
+#   - a write (sed -i, perl -i, a redirection, tee, a python or node script) to a protected file: .env, .env.*,
+#     .claude/, .github/, .githooks/, .project/facts/. Those change only through Edit and Write, where their permission
+#     prompts and deny rules apply. Reading, running or mentioning one beside a write to another file is fine.
+#   - a write whose target cannot be told (a variable, a glob, xargs, a path a script computes), when the command names
+#     a protected file or folder anywhere or runs inside one.
 #   - a write to a literal path outside the project, /tmp/ and /dev/.
 #   - a `git commit` that skips the commit check: --no-verify, -n (also grouped, -nm), another core.hooksPath; and a
 #     `git config` that moves core.hooksPath away from .githooks, or a write to .git/config or .git/hooks/.
 #   - `git apply`, except the patch path for bulk mechanical edits: standing alone, with only --check, --stat,
-#     --numstat or -v and one absolute patch file under /tmp/, for a patch that touches no protected file.
+#     --numstat, -v, -R, --index or --cached and one absolute patch file under /tmp/, for a patch that touches no protected file.
 # Any other write to a project file runs (the commit check covers its result), and so does a command that writes only
-# into /tmp/ and /dev/. Quoted text and heredoc bodies are not code, but a protected name in them counts.
+# into /tmp/ and /dev/. Quoted text and heredoc bodies are not code.
 # A guardrail against habit, not a security boundary: cp, mv, dd, curl -o, other interpreters and unusual spellings
 # still write, and with neither jq nor node installed the input cannot be read and everything passes.
 set -uo pipefail
@@ -21,7 +23,7 @@ HOOKS="$(dirname "${BASH_SOURCE[0]}")"
 source "$HOOKS/hook-input.sh"
 source "$HOOKS/patch-paths.sh"
 
-GIT_APPLY_OPTIONS=" --check --stat --numstat -v "
+GIT_APPLY_OPTIONS=" --check --stat --numstat -v -R --index --cached "
 
 # Prints the command with heredoc bodies dropped and every quoted string flattened: its characters that matter to
 # the shell (redirections, separators, spaces) become `_`, so a `>` in a commit message is not a redirection while a
@@ -44,7 +46,8 @@ strip_text() {
           if (c == "\"") quote = ""; else out = out flat(c)
           continue
         }
-        if (c == "\\") { i++; continue }
+        # Outside quotes an escaped plain character is that character: \.env is .env.
+        if (c == "\\") { i++; c = substr(text, i, 1); if (c ~ /[A-Za-z0-9._\/-]/) out = out c; continue }
         if (c == "\047" || c == "\"") {
           if (substr(text, i + 1, 1) == c && (out == "" || out ~ /[ \t\n]$/) && substr(text, i + 2, 1) ~ /^[ \t\n;|&)]?$/) {
             out = out "_"; i++; continue
@@ -219,7 +222,7 @@ read_commands() {
         else if (tool == "git") git_command(i + 1)
         if (tolower(word[i]) ~ /^git_config[a-z0-9_]*=.*core\.hookspath/) hooksMoved = 1
       }
-      for (i = 1; i <= wordCount && word[i] ~ /^([A-Za-z_][A-Za-z0-9_]*=.*|[{!]|then|do|else|if|while)$/; i++) { }
+      for (i = 1; i <= wordCount && word[i] ~ /^([A-Za-z_][A-Za-z0-9_]*=.*|[{!]|then|do|else|if|while|builtin|command|time)$/; i++) { }
       if (word[i] == "popd") cwd = ""
       else if (word[i] == "cd" || word[i] == "pushd") {
         for (i++; i < wordCount && word[i] ~ /^-./; i++) { }
@@ -285,8 +288,31 @@ script_writes_project() {
   (( scratch < calls ))
 }
 
+# Prints a script with every plain relative path in quotes ('src/a.ts') that names nothing protected moved under /tmp/,
+# so script_writes_project counts a write to it as harmless. A path with a variable, `{}`, an escape or `..` stays.
+# Not for a script that changes folder: there a relative path says nothing.
+without_plain_paths() {
+  if grep -qiE 'chdir' <<<"$1"; then printf '%s' "$1"; return; fi
+  awk '{
+    out = ""; text = $0
+    while (match(text, /["\047`][A-Za-z0-9_][A-Za-z0-9_.\/-]*["\047`]/)) {
+      path = substr(text, RSTART + 1, RLENGTH - 2); name = "/" tolower(path) "/"
+      if (path ~ /[.\/]/ && name !~ /\.\.|\/(\.claude|\.github|\.githooks|\.project|\.git|\.env[^\/]*)\//) path = "/tmp/" path
+      out = out substr(text, 1, RSTART) path
+      text = substr(text, RSTART + RLENGTH - 1)
+      # The closing quote is copied, so it does not open the next match.
+      out = out substr(text, 1, 1); text = substr(text, 2)
+    }
+    print out text
+  }' <<<"$1"
+}
+
+# True when the target of a write cannot be told from the command: no known path, or one holding a variable, a glob,
+# the {} of `find -exec`, or a quoted substitution (strip_text turns "$(…)" into a run of underscores).
+unclear_target() { [[ -z "$1" || "$1" == *['$`*?[{']* || "$1" == *___* ]]; }
+
 block() {
-  echo "Blocked: $1. Protected files (.env, .env.*, .claude/, .github/, .githooks/, .project/facts/) change only with the Edit tool (or Write for a new file); other project files may be changed with sed or a script too. If the name is only in a comment or an anchor, make this change with Edit: do not reword the command to pass this check. Scratch output can go to /tmp/." >&2
+  echo "Blocked: $1. Protected files (.env, .env.*, .claude/, .github/, .githooks/, .project/facts/) change only with the Edit tool (or Write for a new file); other project files may be changed with sed or a script too. When the target of a write is a variable, a glob or computed, a protected name anywhere in the command counts: write the target out, or make this change with Edit; do not reword the command to pass this check. Scratch output can go to /tmp/." >&2
   exit 2
 }
 
@@ -296,7 +322,7 @@ block_commit() {
 }
 
 block_apply() {
-  echo "Blocked: git apply: $1. The patch path allows only \`git apply [--check|--stat|--numstat|-v] /tmp/<file>.patch\`" \
+  echo "Blocked: git apply: $1. The patch path allows only \`git apply [--check|--stat|--numstat|-v|-R|--index|--cached] /tmp/<file>.patch\`" \
     "as a command of its own, for a patch touching nothing under .claude/, .github/, .githooks/ or .project/facts/ and no .env file;" \
     "make any other change with the Edit tool (or Write for a new file)." >&2
   exit 2
@@ -368,7 +394,7 @@ protected_name() {
     [[ -z "$root" || "$root" == / ]] || text="${text//"$root"/.}"
   done <<<"$2"
   tr -d '\\' <<<"$text" \
-    | sed -E -e 's#/+#/#g' -e 's#/(\./)+#/#g' -e ':up' -e "s#(^|[^A-Za-z0-9_./-])[A-Za-z0-9_.-]*[A-Za-z0-9_-]/\.\./#\1#" -e 't up' \
+    | sed -E -e 's/:[-=+]/ /g' -e 's#/+#/#g' -e 's#/(\./)+#/#g' -e ':up' -e "s#(^|[^A-Za-z0-9_./-])[A-Za-z0-9_.-]*[A-Za-z0-9_-]/\.\./#\1#" -e 't up' \
       -e "s#/[A-Za-z0-9_.-]*[A-Za-z0-9_-]/\.\./#/#" -e 't up' \
     | grep -oE '(^|[^]}a-z0-9_.?)-])\.env(\.[a-z0-9_.*-]+)?([^a-z0-9_-]|$)|(^|[^a-z0-9_.-])(\.claude|\.github|\.githooks|\.project/facts)([^a-z0-9_.-]|$)' \
     | sed -nE '1s#^.*(\.env[a-z0-9_.*-]*|\.claude|\.github|\.githooks|\.project/facts).*$#\1#p'
@@ -402,7 +428,7 @@ check_git_apply() {
     if [[ "$word" == - ]]; then
       block_apply "name the patch file (stdin is not allowed)"
     elif [[ "$word" == -* ]]; then
-      [[ "$GIT_APPLY_OPTIONS" == *" $word "* ]] || block_apply "option $word is not allowed (--check, --stat, --numstat, -v)"
+      [[ "$GIT_APPLY_OPTIONS" == *" $word "* ]] || block_apply "option $word is not allowed (--check, --stat, --numstat, -v, -R, --index, --cached)"
     elif [[ -n "$patch" ]]; then
       block_apply "only one patch file is allowed"
     else
@@ -465,8 +491,9 @@ is_set_up || exit 0
 EXPANDED="$STRIPPED"
 [[ "$STRIPPED" != *'$'* ]] || EXPANDED="$(expand_variables "$STRIPPED" "$CWD" <<<"$STRIPPED")"
 
-# The first write to a project file, and the first protected path written to or worked in.
-WRITE="" PROTECTED=""
+# The first write to a project file, the first protected path written to or worked in, and the first write whose
+# target cannot be told.
+WRITE="" PROTECTED="" UNCLEAR=""
 while IFS=$'\t' read -r WHAT KIND HOW TARGET FULL; do
   case "$WHAT" in
     skip) block_commit "$KIND" ;;
@@ -474,20 +501,25 @@ while IFS=$'\t' read -r WHAT KIND HOW TARGET FULL; do
       [[ "$KIND" != outside ]] || block "$HOW outside the project, /tmp/ and /dev/: $TARGET"
       [[ "$KIND" == project ]] || continue
       WRITE="${WRITE:-$HOW ($TARGET)}"
+      ! unclear_target "$FULL" || UNCLEAR="${UNCLEAR:-$HOW ($TARGET)}"
       PROTECTED="${PROTECTED:-$(protected_target "$FULL" "$ROOTS")}" ;;
     # A python or node command, not a word in a message, whose script, quoted or in a heredoc, writes a file.
     script)
       script_writes_project "$COMMAND" || continue
+      INSIDE="$(protected_target "$KIND/." "$ROOTS")"
+      [[ -n "$KIND" && -z "$INSIDE" ]] && ! script_writes_project "$(without_plain_paths "$COMMAND")" && continue
       WRITE="${WRITE:-a python or node script writes a file}"
-      PROTECTED="${PROTECTED:-$(protected_target "$KIND/." "$ROOTS")}" ;;
+      UNCLEAR="${UNCLEAR:-a python or node script writes a file}"
+      PROTECTED="${PROTECTED:-$INSIDE}" ;;
   esac
 done < <(read_commands "$CWD" "$ROOTS" <<<"$EXPANDED")
 
-if [[ -n "$WRITE" ]]; then
-  [[ -n "$PROTECTED" ]] || PROTECTED="$(protected_target "$CWD/." "$ROOTS")"
-  [[ -z "$PROTECTED" ]] || block "$WRITE, and $PROTECTED"
+[[ -z "$PROTECTED" ]] || block "$WRITE, and $PROTECTED"
+if [[ -n "$UNCLEAR" ]]; then
+  PROTECTED="$(protected_target "$CWD/." "$ROOTS")"
+  [[ -z "$PROTECTED" ]] || block "$UNCLEAR, and $PROTECTED"
   NAMED="$(protected_name "$COMMAND"$'\n'"$(expand_variables "$STRIPPED" "$CWD" <<<"$COMMAND")" "$ROOTS")"
-  [[ -z "$NAMED" ]] || block "$WRITE, and the command names $NAMED"
+  [[ -z "$NAMED" ]] || block "$UNCLEAR, a target the guard cannot tell, and the command names $NAMED"
 fi
 
 # A script given in quotes to `sh -c` or `eval`, which the stripped form flattens: read as a command of its own, for
