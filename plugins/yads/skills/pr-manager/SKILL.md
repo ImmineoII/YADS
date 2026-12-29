@@ -11,17 +11,16 @@ A fix branch's PR carries the symptom, root cause and fix. A red gate goes to `c
 
 **Task / input:** $ARGUMENTS
 
-Before anything else, read the project facts once per conversation and reuse them (layer-skill contract, *Lean sessions*): `.claude/scripts/project-info.sh get git-flow` (branches, merge method, gate check, allowed pushes), `.claude/scripts/project-info.sh capability` (every capability; rules in the layer-skill contract, *Capabilities*) and the routing table *Which skill owns a finding* in the layer-skill contract. The order is fixed: **review the committed branch (with the full tests still owed beside it) and fix, then memory, then push and open the PR, then the gate with the re-check beside it, then merge.** Nothing here touches the protected branch. With `branching: trunk` the integration branch is the trunk: the PR opens into it and merges under the same gate, and it is never pushed to directly or force-pushed.
+Before anything else, read the project facts once per conversation and reuse them (layer-skill contract, *Lean sessions*): `.claude/scripts/project-info.sh get git-flow` (branches, merge method, gate check, allowed pushes), `.claude/scripts/project-info.sh capability` (every capability) and, of the layer-skill contract, the sections not read yet (`get "layer-skill-contract#Lean sessions,Capabilities,Worktrees,Which skill owns"`; the last one is the routing table). The order is fixed: **review the committed branch (with the full tests still owed beside it) and fix, then memory, then push and open the PR, then the gate with the re-check beside it, then merge.** Nothing here touches the protected branch. With `branching: trunk` the integration branch is the trunk: the PR opens into it and merges under the same gate, and it is never pushed to directly or force-pushed.
 
 **Which folder.** A branch of `/yads:implements`, `/yads:feature-design`, `/yads:release` or `/yads:debug` is checked out in a worktree (the caller names it; `git worktree list` shows it). Work there: every command, edit, review and commit below runs in that folder, "the checked-out branch" and "a clean working tree" mean that worktree, every agent gets its absolute path, and tests and full checks run in the borrowed main checkout (layer-skill contract, *Worktrees and the main checkout*). The branch checked out in the main checkout does not change for such a run. Any other branch is handled in the main checkout, as the user left it: before switching or editing there, check that it is not borrowed, and wait for the user's answer when it is.
 
 **The spec branch** (`branch-spec` of `git-flow.md`) is delivered only when the user asks for it: a spec normally travels with the PR that builds it. It holds specs only, so nothing is reviewed and step 2 does nothing on it.
 
-**A batch branch is one branch** (the optional key `branch-batch` of `git-flow.md`, default `feat/batch-<ids>`; handed over by `implements` with its batch record). It goes through the Process below once, whatever the number of steps it was built in, and never as a merge queue, with the additions of `implements/reference/batch-branch.md`: read it before the review. They are: findings and fix commits name their feature, the memory of step 2 is written per feature, a stuck feature is the user's decision, the record is updated after every step, and the feature branches are cleaned up with their own check.
-
-**A group of a run** (`implements` builds several groups and says so when it hands over the branch; `implements/reference/run-branch.md`, read it first). Do step 1 on the range given, then the **re-check of the fixes at once**, because no gate will run beside it, then step 2 for the features of the group, and stop: no push, no PR, no merge, no clean-up. Return the reviewed base and head, the findings with their verdicts, the follow-ups and the layers left to CI, for the caller's record.
-
-**The run branch** (optional key `branch-run`, default `feat/run-<id>`) arrives when all its groups have joined, each one already reviewed. Skip steps 1 and 2 and start at step 3, once for the whole branch, with *Deliver* and *Clean up after the merge* of that file; the `## Review` section is written from its record. A commit that no group's review covers is reviewed on its own patch before the push.
+**A branch that `implements` joined** from several features: read its file before anything else, because it changes the steps below.
+- **A batch branch** (`branch-batch` of `git-flow.md`, default `feat/batch-<ids>`): one branch, one pass through the Process, never a merge queue. `implements/reference/batch-branch.md`.
+- **A group of a run** (`implements` says so when it hands over the branch): steps 1 and 2 only, nothing is pushed. `implements/reference/run-branch.md`, *Review and join a group*.
+- **The run branch** (`branch-run`, default `feat/run-<id>`): its groups are already reviewed, so it starts at step 3. The same file, *Deliver* and *Clean up after the merge*.
 
 ## Claude review
 
@@ -102,16 +101,7 @@ GitHub server (`mcp__github__*`): review threads and check details when availabl
 ## Avoid
 
 - Merging with the gate check red, pending or bypassed, or with `ci: none` on a failing or unrecorded local check.
-- Reviewing with uncommitted changes in the tree, or the whole repository instead of the branch's own range.
 - Force-pushing or rewriting history on a shared branch.
-- Merging a PR targeting the protected branch, unless `branching: trunk` makes it the integration branch.
-- Leaving merged branches and worktrees behind, removing a worktree with `--force`, or touching those of the other session.
-- Switching the main checkout for a run that worked in a worktree.
-- Pushing several branches at once so that their CI runs overlap, or starting a PR's CI while another run is in progress.
-- Pushing a branch before its review, fixes and memory are committed, or in pieces while the gate runs (`reference/pushing.md`).
-- Merging the integration branch into a working branch to resolve a conflict (it blocks a rebase merge); rebase instead.
-- Deleting a local branch only because its upstream is gone, without checking that its commits are in the integration branch.
-- Starting a fix pass for a non-blocking finding, treating a re-check as a new review of the area, or a second fix pass without the owner's answer.
 - Opening a separate branch or PR for memory (that costs a second CI cycle). A late gotcha or decision rides on the next PR; a standalone `chore/<slug>` PR only when no code PR is open or coming.
 
 ## Docs impact

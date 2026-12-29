@@ -39,7 +39,7 @@ Read by `implements` when the user picked more than one group, and when a record
 
 ## Review and join a group
 
-1. Hand the group's branch to `pr-manager` as a **group of a run** (its *A group of a run*), with the range `<From>...HEAD`, the full runs still owed and the records to write. It reviews beside the full tests, fixes, re-checks the fixes at once, writes the memory of the group (Phase C) and stops there: no push and no PR.
+1. Hand the group's branch to `pr-manager` as a **group of a run** (its *A group of a run*), with the range `<From>...HEAD`, the full runs still owed and the records to write. It does its step 1 on that range (review beside the full tests, fixes), then the **re-check of the fixes at once**, because no gate will run beside it, then its step 2 for the features of the group (Phase C), and stops: no push, no PR, no merge, no clean-up. It returns the reviewed base and head, the findings with their verdicts, the follow-ups and the layers left to CI, for the record.
 2. **Join only what passed:** every blocking finding is `fixed` or accepted by the owner, and no test fails. A finding still open, or a stuck feature, is asked first, as for any batch.
 3. In the run worktree, with a clean tree and `HEAD` at the recorded head: `git merge --ff-only <group branch>`. The group started from this head, so it always fast-forwards: no merge commit (the PR is a rebase merge, which refuses one), no conflict, and the joined code is exactly the code that was tested and reviewed, so it is not reviewed a second time. When git refuses, something moved the run branch: stop, show it and ask. Never use another kind of merge.
 4. Put the main checkout back, write the joined head and the review in the record, and set the group's batch record, if any, to `joined`. Its branches, worktrees and batch record stay until the PR has merged.
@@ -54,7 +54,7 @@ The integration branch may move meanwhile. The run branch is rebased once, befor
 
 ## Deliver
 
-After the last group, the run branch goes to `pr-manager` as one branch, from the run worktree:
+After the last group, the run branch goes to `pr-manager` as one branch, from the run worktree. It skips its steps 1 and 2 and starts at step 3, once for the whole branch; the `## Review` section is written from the record:
 
 - **No second review.** Each group's review covers its own range, and together they cover `<base>..<head>`. Check that the ranges follow each other without a gap; a commit outside them is reviewed on its own patch (`pr-manager/reference/review-rounds.md`, *Coverage before merge*).
 - **Tests.** A layer that ran in full for one group and was changed by a later one without a full run is recorded `full suite: CI`, so its CI job must succeed before the merge.
@@ -64,6 +64,8 @@ After the last group, the run branch goes to `pr-manager` as one branch, from th
 - **A feature that must leave after its group was joined:** `batch-stuck.md`, *Leave a feature out*, applied to the run branch, with the base of the run and the commits of all the groups. The commits of a group of one feature carry no trailer: they are known by their range, *From* to *Joined head*. The rebuild starts from the recorded base and the review follows point 9 there. No other group may be building.
 
 The claim is released when the PR is open and the main checkout is put back, as for any run.
+
+**The report** starts with the PR of the run branch and one line per group (delivered, held or not built, and why).
 
 ## A record found before planning
 

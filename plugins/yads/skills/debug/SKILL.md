@@ -9,7 +9,7 @@ argument-hint: "<bug report or broken behavior>"
 
 **Task / input:** $ARGUMENTS
 
-Before anything else, read the project facts once per conversation and reuse them (layer-skill contract, *Lean sessions*): `.claude/scripts/project-info.sh get git-flow` (branches, merge), `get "layers#Layers and commands,Rules for running"` (commands), `.claude/scripts/project-info.sh capability` (every capability), and the layer-skill contract (`get "layer-skill-contract#Capabilities,Branch and commits,Worktrees,Running tests,Documentation impact,Which skill owns"`), and decide which layer this task targets. A fix is made inline through the layer skills, never by a build subagent.
+Before anything else, read the project facts once per conversation and reuse them (layer-skill contract, *Lean sessions*): `.claude/scripts/project-info.sh get git-flow` (branches, merge), `get "layers#Layers and commands,Rules for running"` (commands), `.claude/scripts/project-info.sh capability` (every capability), and the layer-skill contract (`get "layer-skill-contract#Lean sessions,Capabilities,Branch and commits,Worktrees,Running tests,Documentation impact,Which skill owns"`), and decide which layer this task targets. A fix is made inline through the layer skills, never by a build subagent.
 
 You investigate and fix a reported bug. Root cause first, minimal fix second — not the fastest patch that makes the symptom go away. Start by reproducing it before touching any code.
 
@@ -23,7 +23,7 @@ You investigate and fix a reported bug. Root cause first, minimal fix second —
 **Borrowing.** From the worktree, everything that runs (the reproduction, tests, typecheck, lint, a generator, the browser) runs in the main checkout: commit, `main-checkout.sh borrow <commit> "fix-<slug>"`, run, `main-checkout.sh return` (contract, *Borrow to run*).
 - **Hold it briefly.** Return it before reading code, before an edit that takes thought and before any question.
 - **Borrowed by another run:** never put back what this run did not borrow. Go on reading in the worktree, and wait for the other run's `return` with one background command; after 30 minutes, ask.
-- **Refused for uncommitted files, or no branch:** the contract's *When it cannot be borrowed* has the question to ask.
+- **Refused for uncommitted files, or no branch:** `get "layer-skill-contract#cannot be borrowed"` has the question to ask.
 
 ## Size check (route before investigating deeply)
 

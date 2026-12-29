@@ -13,7 +13,7 @@ First, `.claude/scripts/project-info.sh capability ci`: with `none`, do nothing 
 
 CI problems are not one kind of work: a red typecheck, a failing test, a migration drift and a hung cache service each belong to a different skill. This skill does not fix things itself; it **finds out what failed, classifies it, and leans on the skill that owns that kind of problem**, then proves the pipeline is green again.
 
-Read (once per conversation, then reuse; layer-skill contract, *Lean sessions*) `.claude/scripts/project-info.sh get git-flow` (branches, merge), `get "layers#Layers and commands,Rules for running"` (running checks), `get "tooling#CI failure"` (job classification table) and the CI README named in `get integrations.ci-docs` (job names, stages, what each job runs) first.
+Read (once per conversation, then reuse) `.claude/scripts/project-info.sh get "layer-skill-contract#Lean sessions"`, `.claude/scripts/project-info.sh get git-flow` (branches, merge), `get "layers#Layers and commands,Rules for running"` (running checks), `get "tooling#CI failure"` (job classification table) and the CI README named in `get integrations.ci-docs` (job names, stages, what each job runs) first.
 
 ## 1. Find the failure
 

@@ -4,18 +4,14 @@ One copy of the rules every layer skill repeats, so they cannot drift. It belong
 
 ## Lean sessions
 
-The rules that keep a session's context small; each skill points here and does not restate them.
-
-- **One load per skill.** A skill whose instructions are already in this conversation (a `Skill` call, or the text injected by a slash command) is followed from the context; a later step that names it does not call `Skill` again. Call it again only when the instructions are gone (after a compaction), when its invocation does work by itself (`code-review`, `uxui` with a new task, a forked skill), or when it is invoked with a new task and the loaded rules do not cover it. Pass a later task to the loaded skill by following it, not by reloading it.
-- **Facts read once.** A fact file or section already read in this conversation is reused, not read again. Read only what a step needs: `project-info.sh get <file>.<key>` for one value, `get <file>#<section>` for a section; never a whole file piped through `head`.
-- **Handover only for a batch.** A run of one feature, one fix or one PR is built inline through the layer skills, with no build subagent (`fullstack`, `tooling`, `mod-author`, `integration-test-writer`, `e2e-test-writer`, `general-purpose`). Build subagents are spawned only for the features of a batch (two or more in one `/yads:implements` run), one each, also for a feature that is alone in its step: the main session keeps their reports and not the code of every step. The agents that keep large output out of the context stay: `test-runner`, `ci-triage`, the reviewers (run in parallel) and `docs-writer`, which writes the hosted pages at a release, because docs-tool pages would otherwise stay in the context.
-- **Quiet output.** A command whose output can exceed about 50 lines (a test, build, lint or typecheck run outside `test-runner`, `docker compose`, `docker logs`, `git log`/`git diff` of a branch, `gh run view`, a Playwright `--list`) writes to a file in the scratchpad; read back only the summary, the failures or a bounded `tail`/`grep`. `docker logs` always has `--tail`.
-- **Waiting on CI** (`ci: github-actions`; with `ci: none`, `pr-manager` runs the checks itself). After a push, first wait (one bounded loop) until `gh pr checks <n>` lists the gate check, since right after a push it can report no checks; then run one `gh pr checks <n> --watch` (in the background when the harness allows it) with its output in a file and read the gate check's line. No other repeated `gh pr checks`/`gh run view` status calls and no open-ended `sleep` loops. A red job goes to `ci-triage`.
-- **Review before the PR, fix-only after it.** Claude reviews the committed branch and fixes the blocking findings before anything is pushed; the order is review and fix, then memory, then push and open the PR, then the gate (each commit added later is reviewed on its own patch), then merge.
-- **One review, one fix pass, one re-check.** The re-check only verifies the fixes, by the reviewer that raised each one, never a new review of the area. A blocking finding still open after it is the owner's decision. The rules are in `pr-manager/reference/review-rounds.md` (the severity scale is *Review severity* below).
-- **One batch at a time in `/yads:implements`, one PR per run.** A run builds one feature or one batch, delivers it and stops. When the user picked several groups, each one is built on the one before, reviewed, fixed and joined to a local run branch, and that branch is pushed once at the end: no push, PR or CI earlier (`implements/reference/run-branch.md`). The features of a batch are built in ordered steps and joined on one batch branch; a step is built while the tests of the previous one run and joined only when they passed, and the branch is reviewed once (`implements/reference/batch-steps.md`, `batch-branch.md`). When features are left, the report names the next command (`/yads:implements <ids>`) before the `/clear` line, so one context carries two batches only by the user's choice.
-- **Hosted docs once per release.** A piece of work only names its pages (*Documentation impact*); `/yads:release` writes them all, each page visited once. The `memory` log runs once per piece of work, before its PR opens.
-- **End of a flow.** A flow the user started (`/yads:implements`, `/yads:feature-design`, `/yads:debug`, `/yads:ci-fix`, `pr-manager` called by the user) ends its report with one line suggesting `/clear` before the next batch (what was done is in `.project/memory/`). The same skills called by another skill do not print it.
+- **One load per skill.** A skill whose instructions are already in this conversation is followed from there, also for a later task. Call `Skill` again only when they are gone (after a compaction), when the call itself does the work (`code-review`, a forked skill, `uxui` with a new task), or when the loaded rules do not cover the new task.
+- **Facts read once.** Reuse a fact or contract section already read. Read one key (`get <file>.<key>`) or section (`get "<file>#<words>"`), never a whole file through `head`.
+- **Build subagents only for a batch** (two or more features in one `/yads:implements` group, one each). One feature, fix or PR is built inline through the layer skills. `test-runner`, `ci-triage`, the reviewers and `docs-writer` (at a release) are always agents, because they keep large output out of the context.
+- **Quiet output.** A command that can print more than about 50 lines (tests, build, lint, `docker`, a branch's `git log`/`git diff`, `gh run view`) writes to a file in the scratchpad; read back the summary, the failures or a bounded `tail`/`grep`. `docker logs` always has `--tail`.
+- **Waiting on CI** (`ci: github-actions`). After a push, one bounded loop until `gh pr checks <n>` lists the gate check; then one `gh pr checks <n> --watch`, in the background when possible, its output in a file, and read the gate check's line. No other status calls or `sleep` loops.
+- **One review, one fix pass, one re-check**, all by Claude: review and fix, memory, push and PR, gate, merge. The re-check only verifies the fixes; a blocking finding still open after it is the owner's decision (`pr-manager/reference/review-rounds.md`).
+- **One PR per run, one log per piece of work, hosted docs once per release** (*Documentation impact*).
+- **End of a flow.** A flow the user started ends its report with one line suggesting `/clear` before the next batch (what was done is in `.project/memory/`). A skill called by another skill does not print it.
 
 ## Capabilities
 
@@ -52,15 +48,20 @@ A project turns parts of this setup on and off in `.project/facts/capabilities.m
 
   Exit 3 of `borrow`, `return` or `update` means a service does not answer: read its log and fix it before trusting a result (which services, and what is not covered: `layers.md`, *Borrowing the main checkout*). A command that needs neither containers nor installed dependencies, such as a shell test, runs in the worktree. A build subagent of a batch borrows only to generate files (below). When another feature of its step has the checkout, or is just borrowing it or putting it back, it waits for its turn as its prompt says; refused for any other reason, it reports back instead of asking.
 - **Borrowed by another run.** The record names who has it: feature ids for `/yads:implements`, `fix-<slug>` for `/yads:debug`. Never `return` what this run did not borrow. Go on with what needs no run, and wait for the `return` with one background command; after 30 minutes, ask. Hold a borrow only while something runs.
-- **When it cannot be borrowed** (uncommitted or untracked files, or no branch checked out), nothing there is stashed, committed or discarded. Ask: **continue once it is free**, or **leave the checks to CI** for this run. Under the second one:
-  - scoped tests are written and committed but not run: `scoped tests: not run (main checkout not free)`, proved by the layer's CI test job;
-  - full suites, typecheck and lint are not run: `full suite: CI (main checkout not free)`, also for a layer that meets a risk trigger; `pr-manager` needs that layer's CI jobs to have succeeded;
-  - the browser check becomes manual steps, `to verify by hand`, repeated in the PR description;
-  - what CI does not run is listed as not run, with manual steps.
-
-  Do not offer it when a migration or another file must be generated, or with `ci: none`: nothing would prove the work. Do not offer it either while later steps of a batch remain, because they would be built on untested code: the run waits, or the batch is held.
+- **When it cannot be borrowed** (uncommitted or untracked files, or no branch checked out), nothing there is stashed, committed or discarded: read `project-info.sh get "layer-skill-contract#cannot be borrowed"` for the question to ask.
 - **Generated files.** A command that writes project files (a migration, a schema copy) runs on the borrowed commit that holds the change it is generated from. Copy each file `git status` then shows to the same path in the worktree, compare the two (`cmp`, `diff -r`), and only then remove the new files there, or `git restore` the changed ones. A file a container wrote belongs to root: remove it through that container (`layers.md`). Commit in the worktree, then `return`.
 - **In the main checkout itself** (a skill the user started there, a plain request), work goes on the branch checked out there. Before the first edit or branch switch, run `main-checkout.sh status`: with `borrow: BORROWED`, change nothing, say for which feature it is borrowed, and wait for the user's answer. A commit made there would be on no branch.
+
+## When the main checkout cannot be borrowed
+
+Because of uncommitted or untracked files, or because no branch is checked out. Nothing there is stashed, committed or discarded. Ask: **continue once it is free**, or **leave the checks to CI** for this run. Under the second one:
+
+- scoped tests are written and committed but not run: `scoped tests: not run (main checkout not free)`, proved by the layer's CI test job;
+- full suites, typecheck and lint are not run: `full suite: CI (main checkout not free)`, also for a layer that meets a risk trigger; `pr-manager` needs that layer's CI jobs to have succeeded;
+- the browser check becomes manual steps, `to verify by hand`, repeated in the PR description;
+- what CI does not run is listed as not run, with manual steps.
+
+Do not offer it when a migration or another file must be generated, or with `ci: none`: nothing would prove the work. Do not offer it either while later steps of a batch remain, because they would be built on untested code: the run waits, or the batch is held.
 
 ## Finding and changing code
 

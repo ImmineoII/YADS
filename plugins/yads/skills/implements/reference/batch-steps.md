@@ -2,7 +2,7 @@
 
 Read by `implements` Phase A when a group has two or more features, and by `suggest-groupings.md` for the planning rules. How each step is joined, tested and delivered is in `batch-branch.md`.
 
-- **Batch:** two or more features of one group (`SKILL.md`, *One batch, one PR*), joined on one batch branch and delivered through one PR.
+- **Batch:** two or more features of one group (`SKILL.md`, *One batch, one PR*; the ids given in the command are one group, and "run" in the batch rules means the run of one group), also when they change the same files, depend on each other or change the schema, joined on one batch branch and delivered through one PR.
 - **Step:** the features of a batch that are built at the same time. A batch has one or more steps, built in order.
 - **Overlap:** two features change the same file. **Heavy overlap:** both specs restructure the same component, function or module, or change the same table or enum of a database.
 
@@ -78,3 +78,13 @@ Every feature of a batch is built by a build subagent, also when it is alone in 
 - asks it to end the report with a `Tests to run:` list (per layer, the test files that cover what it changed, or the exact command of a test that belongs to no layer), any migration it wrote and every database it is now on (its recipe applied it, or a service its borrow restarted did), `AC<n> → test` lines, UI screenshot paths if it changed UI, and a `Docs impact:` line (pages and what changed), and to report branch, commits, files changed, finalized shapes, typecheck/lint results.
 
 Subagents never edit the index or result files.
+
+## What differs in the phases of `SKILL.md`
+
+- **Before planning.** A `pending.md` change is noted in the batch record and written on the batch branch later (`batch-branch.md`, *Batch record*).
+- **Phase A.** The base of a feature branch is its *step base*. Each feature branch brings only its folder, and the rows and decisions go in the first memory commit of the batch branch (`batch-branch.md`, *Batch record*). The `in-progress` status stays in the batch record until step 1 is joined. When a step is built, join it and run its tests; after the last one, every later phase works in the batch branch's worktree.
+- **Phase B.** **A batch is tested on the batch branch only**, in the borrowed main checkout, because its workers run no tests: the scoped tests of a step after it is joined (a failure there is trigger 6), and at the end, on one head, each triggered layer in full, once for the batch and not once per feature or step, and the scoped tests of every feature in the other layers (`batch-branch.md`, *Tests of the whole batch*). A feature built by a worker but delivered alone (`batch-branch.md`, *What joins*) starts its own Phase B with the `Tests to run:` its worker reported, from its own worktree; a failure there is trigger 6 too. On a batch branch, first name the feature that causes the failure; the fix pass is that feature's. A feature that still fails is **stuck**, and the user decides whether it is left out or the batch is held (`batch-stuck.md`, *A stuck feature*).
+- **Phase C.** The `done` features are those still on the batch branch, and one commit there holds the records of all of them.
+- **Phase D.** Hand over the batch branch and its record, as one branch and never as a merge queue; a feature stacked on an unmerged dependency is handed over alone, after the batch.
+- **When to ask.** A feature that waits on such an answer is **stuck**: it is left out, or the batch is held, only after the user has chosen, and *A stuck feature* in `batch-stuck.md` says when to ask: at once when it is already on the batch branch, otherwise at the end of the build.
+- **Report.** It starts with its steps and one line per feature (its step, and delivered, left out, held or not built, with the reason), then gives once what is shared: the PR, the review result, the full test runs, and the branches kept and why (`batch-branch.md`, *Report*); a held batch adds the command that resumes it. A held batch keeps its batch record.
