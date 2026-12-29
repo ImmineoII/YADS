@@ -63,7 +63,7 @@ to see what is missing.
 
 A feature usually goes like this:
 
-1. `/yads:feature-design <idea>`: answer its questions and approve the spec.
+1. `/yads:feature-design <idea>`: answer its questions and approve the spec. Several can run at once, one terminal each; every spec is reviewed against the backlog before it is queued.
 2. `/yads:implements <id>`: it builds, tests and reviews the feature, then opens the pull request.
 3. `/yads:release`: it checks what is going out and writes the notes. You merge and deploy.
 
