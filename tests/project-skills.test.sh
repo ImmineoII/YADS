@@ -45,7 +45,24 @@ mkdir "$TMP/front"; printf -- '---\nname: front\ndescription: x\nallowed-tools: 
 p check "$TMP/front"; has "$OUT" "sets hooks"; has "$OUT" "sets allowed-tools"
 skill bin; printf '\0\1\2' >"$TMP/bin/tool"; chmod +x "$TMP/bin/tool"; p check "$TMP/bin"; has "$OUT" "a binary file"; has "$OUT" "executable"
 
+t "more than five lines with the same reason are counted, not dropped"
+skill many 'curl\ncurl\ncurl\ncurl\ncurl\ncurl\ncurl\n'; p check "$TMP/many"; has "$OUT" "on 2 more lines"; hasnt "$OUT" "SKILL.md:12"
+
+t "frontmatter keys that YAML also accepts, and invisible characters in the text"
+mkdir "$TMP/keys"; printf -- '---\nname: keys\ndescription: >\n\n  Text.\n"hooks": x\nallowed-tools : Bash\n---\n' >"$TMP/keys/SKILL.md"
+p check "$TMP/keys"; eq "$RC" 0; has "$OUT" "sets hooks"; has "$OUT" "sets allowed-tools"
+skill bom 'a\0357\0273\0277b\n'; p check "$TMP/bom"; eq "$RC" 0; has "$OUT" "invisible character"
+
 t "what is refused"
+for text in '' ' ""' ' >-'; do
+  mkdir -p "$TMP/empty"; printf -- '---\nname: empty\ndescription:%s\n---\nx\n' "$text" >"$TMP/empty/SKILL.md"
+  p check "$TMP/empty"; eq "$RC" 1; has "$OUT" "no description"
+done
+skill vary 'a\0363\0240\0204\0200b\n'; p check "$TMP/vary"; eq "$RC" 1; has "$OUT" "invisible characters"
+skill ctrl; touch "$TMP/ctrl/a"$'\t'"b"; p check "$TMP/ctrl"; eq "$RC" 1; has "$OUT" "a file name with"
+if [ "$(id -u)" -ne 0 ]; then
+  skill locked; touch "$TMP/locked/x"; chmod 000 "$TMP/locked/x"; p check "$TMP/locked"; eq "$RC" 1; has "$OUT" "x cannot be read"
+fi
 skill hid 'a\0363\0240\0201\0201b\n'; p check "$TMP/hid"; eq "$RC" 1; has "$OUT" "invisible characters"
 skill bidi 'a\0342\0200\0256b\n'; p check "$TMP/bidi"; eq "$RC" 1; has "$OUT" "invisible characters"
 skill accents 'caff\0303\0250 \0342\0200\0224 \0342\0206\0222 ok\n'; p check "$TMP/accents"; eq "$RC" 0; hasnt "$OUT" look
@@ -61,6 +78,10 @@ ok test -f .claude/skills/clean/SKILL.md; eq "$(ls -A .project/skills)" clean
 p list; eq "$RC" 1; has "$OUT" "Use for clean."; has "$OUT" "no row"
 printf '| clean | x |\n' >.project/skills/README.md; p list; eq "$RC" 0
 rm .claude/skills/clean; p list; eq "$RC" 1; has "$OUT" "no link"; p install --replace "$TMP/clean" clean; eq "$RC" 0; ok test -L .claude/skills/clean
+
+printf '## Declined\n| clean | 2026 |\n' >.project/skills/README.md; p list; eq "$RC" 1; has "$OUT" "no row"
+p install "$TMP/clean" other; eq "$RC" 0; has "$OUT" "another name"
+rm .project/skills/other/SKILL.md; p list; has "$OUT" "other has no SKILL.md"; p remove other; eq "$RC" 0
 
 t "install refuses what check refuses, a name that is taken, and never overwrites by accident"
 p install "$TMP/hid" hid; eq "$RC" 1; no test -e .project/skills/hid; no test -L .claude/skills/hid

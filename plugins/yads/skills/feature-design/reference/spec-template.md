@@ -39,7 +39,7 @@ One line each, or *(none)*: **what was chosen**, why, and what was rejected. Add
 **i18n & accessibility:** translation keys for each locale of the layer (or English only), keyboard path, contrast, focus; *(none)* if no UI
 **Observability:** what is logged or counted for support (never PII/secrets), or *(none)*
 **Verification:** how to check it by hand on the dev stack, the test layer that proves each AC (unit, integration, e2e journey if one applies or must be added), or manual steps for an AC whose only test level is off in `capabilities.md`
-**Skills consulted:** one line per touched part, `<part> → <owner skill>` in build order (for example `schema → db; routes and types → backend; contract check → api-contract; UI → frontend; tests → integration-test, e2e`), plus any rule from those skills that shaped the spec; `/yads:implements` takes its layer order from this line A skill of `.project/skills/` is named with the layer it works beside (`payments → backend + stripe-webhooks`), and a gap the user declined as `<subject> → no skill, by choice`.
+**Skills consulted:** one line per touched part, `<part> → <owner skill>` in build order (for example `schema → db; routes and types → backend; contract check → api-contract; UI → frontend; tests → integration-test, e2e`), plus any rule from those skills that shaped the spec; `/yads:implements` takes its layer order from this line. A skill of `.project/skills/` is named with the layer it works beside (`payments → backend + stripe-webhooks`), and a gap the user declined as `<subject> → no skill, by choice`.
 **Docs impact:** pages from `project-info.sh get docs-map` the change will touch, or *(none)*
 ```
 

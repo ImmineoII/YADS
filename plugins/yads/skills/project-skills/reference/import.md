@@ -43,4 +43,4 @@ The choice of step 2 is not this yes. Then `SKILL.md`, *Install*, with its licen
 
 ## Update
 
-Only when the user asks. Download the source again (step 3), show in a few lines what differs from the installed folder (`git diff --no-index`), examine **what changed** as in step 4, confirm as in step 5, then `<script> install --replace <folder> <name>`, and the new commit and date in the index.
+Only when the user asks, in the folder of `SKILL.md`, *Install* step 1. A skill whose *Source* is `written here`: read its documentation again, show the user what would change, and on a yes edit it there with `Edit`. An imported one: download the source again (step 3), show in a few lines what differs from the installed folder (`git diff --no-index`), examine **what changed** as in step 4, confirm as in step 5, then `<script> install --replace <folder> <name>`, and the new commit and date in the index. Commit: `chore(skills): update <name>`.

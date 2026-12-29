@@ -92,7 +92,7 @@ New servers appear after a restart or `/mcp`: do not try to use them in this ses
 - **Upgrading a backlog that predates `backlog-done.md`:** when `features/backlog.md` already holds `done` rows, move them unchanged into `features/backlog-done.md` (written from the template when missing), sorted by id, newest first, with `Edit` (on a yes, since it rewrites the index). Check before: note the set of unique ids across both files, and whether any id is already in both (if one is, show both rows and ask which to keep). Check after, against that set rather than raw row counts: `grep -c '| done |' backlog.md` is 0, and every id of the set has exactly one row across the two files.
 - **Settings:** offer to add the *Permissions the local settings need* of `git-flow.md` to `.claude/settings.local.json` (machine-specific, not committed); never edit `.claude/settings.json`, which stays generic.
 
-Use `Write` and `Edit` for every file that is not a byte-for-byte copy (the Bash write guard refuses commands that write to `.claude/`, `.githooks/` or `.project/facts/`).
+Use `Write` and `Edit` for every file that is not a byte-for-byte copy (the Bash write guard refuses commands that write to `.claude/`, `.githooks/`, `.project/facts/` or `.project/skills/`).
 
 ## 5. Verify and finish
 

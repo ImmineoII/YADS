@@ -18,7 +18,7 @@ Skills made or chosen for this project live in `.project/skills/<name>/`, tracke
 | a link or a folder | `reference/import.md`, from step 3 |
 | `list`, or nothing | run `<script> list`; show each skill with its use and source from the index, and the problems |
 | `update <name>` | `reference/import.md`, *Update* |
-| `remove <name>` | on a yes: `<script> remove <name>`, and delete its row |
+| `remove <name>` | on a yes, in the folder of *Install* step 1: `<script> remove <name>`, delete its row, commit |
 
 ## Is it a gap?
 
@@ -37,7 +37,7 @@ Before that part is designed or built, once, with all the gaps of the work toget
 
 - **Create one:** best when the knowledge is this project's own, or its official documentation is good.
 - **Look on the web:** best for a known product or format that others have met. The user chooses among what is found, and confirms before anything enters the project.
-- **Go on without:** build it from the official documentation. Add a row to *Declined*, on the branch of the work.
+- **Go on without:** build it from the official documentation. Add a row to *Declined*, on the branch of the work (a new index is written as in *Install*, step 3). While designing a feature, write it only in the spec's `Skills consulted` line: a draft carries nothing but its feature folders.
 
 When the user cannot be asked (a subagent, a run with nobody there), install nothing: report the gap to the caller, who asks.
 

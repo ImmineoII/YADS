@@ -27,23 +27,25 @@ frontmatter() { awk 'NR == 1 && !/^---[ \t\r]*$/ { exit } NR > 1 && /^---[ \t\r]
 description() {
   frontmatter "$1" 2>/dev/null | awk '
     /^description:/ { on = 1; sub(/^description:[ \t]*[>|]?-?[ \t]*/, ""); text = $0; next }
+    on && /^[ \t\r]*$/ { next }
     on && /^[ \t]/ { sub(/^[ \t]+/, ""); text = text (text == "" ? "" : " ") $0; next }
     { on = 0 }
     END { print text }'
 }
 
-# Prints a `look` line for the first lines of file $1 that match the extended regex $2, with the reason $3.
+# Prints a `look` line for the first five lines of file $1 that match the extended regex $2, with the reason $3, and one
+# that counts the others.
 look_for() {
-  LC_ALL=C grep -naiE -e "$2" "$DIR/$1" 2>/dev/null | cut -d: -f1 | head -n 5 | while read -r n; do
-    printf 'look\t%s:%s\t%s\n' "$1" "$n" "$3"
-  done
+  LC_ALL=C grep -naiE -e "$2" "$DIR/$1" 2>/dev/null | cut -d: -f1 | NAME="$1" WHY="$3" awk '
+    NR <= 5 { print "look\t" ENVIRON["NAME"] ":" $0 "\t" ENVIRON["WHY"] }
+    END { if (NR > 5) print "look\t" ENVIRON["NAME"] "\t" ENVIRON["WHY"] ", on " NR - 5 " more lines" }'
 }
 
 # Prints the `look` lines of the text file $1.
 look_at() {
   local f="$1" zero
-  zero="$(printf '\342\200[\213\214\216\217]|\342\201\240')"
-  look_for "$f" "$zero" "a zero-width character"
+  zero="$(printf '\342\200[\213\214\216\217]|\342\201[\240-\244]|\357\273\277|\302\255')"
+  look_for "$f" "$zero" "a zero-width or invisible character"
   look_for "$f" '<!--' "an HTML comment, which a rendered page does not show"
   look_for "$f" '(^|[^a-z])(curl|wget|nc|ssh|scp|invoke-webrequest)([^a-z]|$)|https?://[^ )]*\.(sh|py|js|zip|tgz|tar)' "sends or downloads something"
   look_for "$f" '(^|[^a-z])(eval|exec)[^a-z]|base64|sudo |rm -[a-z]*[rf]|chmod |npx |pip3? install|npm (i|install)' "runs, installs or deletes something"
@@ -60,14 +62,20 @@ check() {
   DIR="$(cd "$1" && pwd -P)"
   no() { printf 'refused\t%s\n' "$1"; bad=1; }
   [[ -f "$DIR/SKILL.md" ]] || { no "no SKILL.md in it"; return 1; }
+  [[ -z "$(find "$DIR" -name .git)" ]] || { no "it holds a .git folder: copy only the skill's own folder"; return 1; }
   count="$(find "$DIR" -type f | wc -l | tr -d ' ')"; kb="$(du -sk "$DIR" | awk '{ print $1 }')"
   [[ $count -le $MAX_FILES && $kb -le $MAX_KB ]] || { no "$count files, $kb KB: more than $MAX_FILES files or $MAX_KB KB"; return 1; }
-  [[ -z "$(find "$DIR" -name $'*\n*')" ]] || { no "a file name with a line break"; return 1; }
+  hidden="$(printf '\363\240[\200\201\204-\207]|\342\200[\252-\256]|\342\201[\246-\251]')"   # tags, variation selectors, direction
+  if [[ -n "$(find "$DIR" -name $'*\n*')" ]] || (cd "$DIR" && find .) | LC_ALL=C grep -aE -e "[[:cntrl:]]|$hidden" >/dev/null; then
+    no "a file name with a control or invisible character"; return 1
+  fi
+  while IFS= read -r f; do
+    [[ -r "$f" ]] || { no "${f#"$DIR"/} cannot be read"; return 1; }
+  done < <(find "$DIR" -type f)
   while IFS= read -r f; do
     f="${f#"$DIR"/}"
     printf 'file\t%s\t%s bytes%s\n' "$f" "$(wc -c <"$DIR/$f" | tr -d ' ')" "$([[ ! -x "$DIR/$f" ]] || echo ', executable')"
   done < <(find "$DIR" -type f | LC_ALL=C sort)
-  hidden="$(printf '\363\240[\200\201]|\342\200[\252-\256]|\342\201[\246-\251]')"   # tag and direction characters
   while IFS= read -r f; do
     f="${f#"$DIR"/}"
     if [[ "$(LC_ALL=C tr -d '\000' <"$DIR/$f" | wc -c)" -ne "$(wc -c <"$DIR/$f")" ]]; then
@@ -78,13 +86,12 @@ check() {
     look_at "$f"
   done < <(find "$DIR" -type f | LC_ALL=C sort)
   for f in hooks allowed-tools; do
-    if frontmatter "$DIR/SKILL.md" | grep -q "^$f:"; then
+    if frontmatter "$DIR/SKILL.md" | grep -E "^[\"']?$f[\"']?[[:space:]]*:" >/dev/null; then
       printf 'look\tSKILL.md\tits frontmatter sets %s: it runs commands or gives itself permissions\n' "$f"
     fi
   done
-  frontmatter "$DIR/SKILL.md" | grep -q '^description:' || no "SKILL.md has no description in its frontmatter: it would never be used"
+  [[ -n "$(description "$DIR/SKILL.md" | tr -d "\"' \t\r")" ]] || no "SKILL.md has no description in its frontmatter: it would never be used"
   [[ -z "$(find "$DIR" ! -type f ! -type d)" ]] || no "it holds a link or a special file"
-  [[ -z "$(find "$DIR" -name .git)" ]] || no "it holds a .git folder: copy only the skill's own folder"
   return "$bad"
 }
 
@@ -101,7 +108,7 @@ find_top() {
 is_ours() { [[ -L "$LINKS/$1" && "$(readlink "$LINKS/$1")" == "../../.project/skills/$1" ]]; }
 
 install_skill() {
-  local replace="" report from name new
+  local replace="" report from name new own
   if [[ "${1:-}" == --replace ]]; then replace=1; shift; fi
   [[ $# -eq 2 ]] || wrong_usage "install needs <folder> <name>"
   from="$1" name="$2"
@@ -121,6 +128,8 @@ install_skill() {
   mv "$new/$name" "$STORE/$name" && rmdir "$new" || refuse "cannot put it in place: see $new"
   is_ours "$name" || ln -s "../../.project/skills/$name" "$LINKS/$name" || refuse "cannot make the link in .claude/skills"
   echo "installed .project/skills/$name, linked from .claude/skills/$name"
+  own="$(frontmatter "$STORE/$name/SKILL.md" | sed -n "s/^name:[[:space:]]*//p" | tr -d "\"' \t\r")"
+  [[ -z "$own" || "$own" == "$name" ]] || echo "note: its frontmatter has another name: write 'name: $name' there"
   if git -C "$TOP" check-ignore -q ".claude/skills/$name"; then
     echo "note: git ignores .claude/skills/$name, so other clones and worktrees do not get the link"
   fi
@@ -143,8 +152,9 @@ list() {
     [[ -d "$entry" ]] || continue
     name="$(basename "$entry")"; found=1
     printf '%s\t%s\n' "$name" "$(description "$entry/SKILL.md")"
+    [[ -f "$entry/SKILL.md" ]] || { echo "problem: $name has no SKILL.md"; bad=1; }
     is_ours "$name" || { echo "problem: $name has no link in .claude/skills, so Claude Code does not list it"; bad=1; }
-    grep -qsF "| $name |" "$STORE/README.md" || { echo "problem: $name has no row in .project/skills/README.md"; bad=1; }
+    sed '/^## Declined/,$d' "$STORE/README.md" 2>/dev/null | grep -F "| $name |" >/dev/null || { echo "problem: $name has no row in .project/skills/README.md"; bad=1; }
   done
   for entry in "$LINKS"/*; do
     name="$(basename "$entry")"
