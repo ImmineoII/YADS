@@ -73,7 +73,7 @@ PR URL, PR class, reviewers run and their findings with resolution (follow-ups r
 
 ## Optional tools (MCP)
 
-GitHub server (`mcp__github__*`): review threads and check details when available; `gh` stays the default and is what this skill's commands use. Which servers exist and their fallbacks: `.claude/scripts/project-info.sh get "integrations#Optional tools"`; a missing server is not a blocker.
+GitHub server (`mcp__github__*`): review threads and check details when available; `gh` stays the default and is what this skill's commands use. Servers and fallbacks: `.claude/scripts/project-info.sh get "integrations#Optional tools"`; a missing one is not a blocker.
 
 ## Good practices
 

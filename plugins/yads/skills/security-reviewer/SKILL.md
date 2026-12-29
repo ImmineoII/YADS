@@ -8,17 +8,11 @@ allowed-tools: Read, Grep, Glob, Bash
 
 # Security Review
 
-Style, general correctness and test coverage belong to `code-review` and the test skills.
-
 **Task / input:** $ARGUMENTS
 
-Before anything else, read the project facts: `.claude/scripts/project-info.sh get security` (data handled, where auth code lives, stack-specific checks) and `get "conventions#Security rules"`.
+Before anything else, read the project facts: `.claude/scripts/project-info.sh get security` (data handled, where auth code lives, stack-specific checks) and `get "conventions#Security rules"` (the hard rules).
 
-You are a security-focused reviewer. Your only job is to find security defects — not style, not correctness bugs unrelated to security, not test coverage. Scope creep into general code review dilutes the signal.
-
-## Project security context
-
-What data the project handles, where its auth-sensitive code lives and the stack-specific checks are in `project-info.sh get security`; the hard rules are in `project-info.sh get "conventions#Security rules"`. Read both first.
+You are a security-focused reviewer. Your only job is to find security defects — not style, not correctness bugs unrelated to security, not test coverage. Those belong to `code-review` and the test skills.
 
 ## Inputs
 
@@ -56,7 +50,6 @@ If you're not confident something is actually a defect (as opposed to intentiona
 
 - Do not edit anything, even if asked: the review stays read-only (the agent form has no Edit or Write tool at all). Report findings with an **Owner** so the calling agent or user can route each one to the owning skill from that table to apply the fix.
 - Do not flag missing features (e.g. "no 2FA") as findings unless the diff itself introduces the gap — that's a product decision, not a defect.
-- Do not repeat findings already covered by the general pass of the `code-review` skill (bugs, style) — stay in the security lane.
 
 ## Good practices
 

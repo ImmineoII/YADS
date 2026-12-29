@@ -9,7 +9,7 @@ argument-hint: "<function, module or component>"
 
 **Task / input:** $ARGUMENTS
 
-First, `.claude/scripts/project-info.sh capability unit-tests`: with `off`, do nothing and reply in one line: `unit-test is off (unit-tests: off). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` If the command is unknown (an older facts script), behave as today, say once to run `/yads:project-init`, and do not stop.
+First, `.claude/scripts/project-info.sh capability unit-tests`: with `off`, do nothing and reply in one line: `unit-test is off (unit-tests: off). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` If the command is unknown (an older script), go on as usual and say once to run `/yads:project-init`.
 
 Then read the project facts: `.claude/scripts/project-info.sh get "layers#Layers and commands,Tests"` (commands and the shared and unit *Tests* sections) and decide which layer the target belongs to.
 

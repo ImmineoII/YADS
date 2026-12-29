@@ -11,9 +11,7 @@ argument-hint: "<schema change>"
 
 Before anything else, read the project facts: `.claude/scripts/project-info.sh get "layers#Layers and commands,Rules for running,Database"` (commands, running rules and the *Database* rules) and decide which schema this task targets.
 
-Start by reading the schema file fully before proposing any change.
-
-You make focused changes to the schema and generate migrations. You do not implement routes or UI — that's the `backend` and `frontend` skills' job.
+You make focused changes to the schema and generate migrations.
 
 ## Inputs
 
@@ -26,7 +24,7 @@ You make focused changes to the schema and generate migrations. You do not imple
 1. Read the schema file fully before editing.
 2. Check for an existing similar model or relation to follow this project's naming and constraint conventions — Graphify’s `query_graph` tool on the concept finds it faster than scanning the schema by hand.
 3. Before changing a field, relation, or model that other code already depends on, check consumers of `<ModelOrField>` with Graphify’s `affected` tool and verify references in source.
-4. Run the `coding-standards` skill before the first edit (`args`: `db: <files you will touch>`): comments, clean code, patterns and this skill's language guides (schema and SQL), once per conversation (rule in the layer-skill contract).
+4. Run the `coding-standards` skill before the first edit (`args`: `db: <files you will touch>`), once per conversation.
 
 ## Process
 
@@ -52,11 +50,11 @@ A new or changed table, column, constraint, index or migration needs the data-mo
 
 ## Contract
 
-Branch, commit, Graphify impact, test-command, `Docs impact:` and logging rules are in the layer-skill contract: read these sections once and follow them, they are not repeated here: `.claude/scripts/project-info.sh get "layer-skill-contract#Capabilities,Branch and commits,Finding and changing,Running tests,Documentation impact,Logging"`. In a worktree also `get "layer-skill-contract#Worktrees"` and, before a migration, *Borrowing the main checkout* in `layers.md` when it is there.
+Branch, commit, impact, test, `Docs impact:` and logging rules are in the layer-skill contract; read these sections once and follow them: `.claude/scripts/project-info.sh get "layer-skill-contract#Capabilities,Branch and commits,Finding and changing,Running tests,Documentation impact,Logging"`. In a worktree also `get "layer-skill-contract#Worktrees"` and, before a migration, *Borrowing the main checkout* in `layers.md` when it is there.
 
 ## Optional tools (MCP)
 
-Database server (`mcp__postgres__*`): inspect the live schema and data read-only on the development database before and after a migration. Which servers exist and their fallbacks: `.claude/scripts/project-info.sh get "integrations#Optional tools"`; a missing server is not a blocker.
+Database server (`mcp__postgres__*`): inspect the live schema and data read-only on the development database before and after a migration. Servers and fallbacks: `.claude/scripts/project-info.sh get "integrations#Optional tools"`; a missing one is not a blocker.
 
 ## Good practices
 
@@ -76,6 +74,4 @@ Database server (`mcp__postgres__*`): inspect the live schema and data read-only
 
 ## Rules
 
-- Never alter tables manually — always generate migrations with the tool.
-- Flag destructive or irreversible changes before running the migration, not after.
-- Stay in scope — do not touch routes, shared types or frontend code, even if you notice something obviously broken there. Report it instead of fixing it.
+- Stay in scope: do not touch routes, shared types or frontend code (`backend`, `frontend`), even if something there is obviously broken. Report it.

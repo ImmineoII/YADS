@@ -7,11 +7,11 @@ argument-hint: "<token, component or drift to handle> | review <PR number or scr
 
 # Design system
 
-Every change is recorded, however small: a one-line tweak to a component's spacing, colour, copy or state is recorded the same day, so the system always describes what the code ships. When the change comes with a user-facing design decision, `uxui` drives it (approval, design record, page boards) and uses this skill's rules to record the token or component. Review mode needs a board: a spec whose `Design spec` says `no UI change` or `minor, spec only` has none to review against.
+When the change comes with a user-facing design decision, `uxui` drives it (approval, design record, page boards) and uses this skill's rules to record the token or component. Review mode needs a board: a spec whose `Design spec` says `no UI change` or `minor, spec only` has none to review against.
 
 **Task / input:** $ARGUMENTS
 
-First, `.claude/scripts/project-info.sh capability design`: with `none`, do nothing and reply in one line: `design-system is off (design: none). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` If the command is unknown (an older facts script), behave as today, say once to run `/yads:project-init`, and do not stop.
+First, `.claude/scripts/project-info.sh capability design`: with `none`, do nothing and reply in one line: `design-system is off (design: none). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` If the command is unknown (an older script), go on as usual and say once to run `/yads:project-init`.
 
 Then read the project facts: `.claude/scripts/project-info.sh get integrations` (design tool) and `get "design#Artifacts,Design system,Publishing"` (where the system lives, how to read and publish it, the token source in code); for review mode also `get "design#Design system context,Publish pages"` (page path format, how to read a board).
 
@@ -19,13 +19,13 @@ Then read the project facts: `.claude/scripts/project-info.sh get integrations` 
 
 ## Always current (maintain mode)
 
-The system is only useful if it matches the product. Any UI change that touches a token, a component's look, a variant, a size, a state or a usage rule updates the system in the same piece of work, major or minor: tokens file, component guideline and preview, and the drift list. A small change is not a reason to skip it; it is the usual way the system falls behind. When you are asked about the system and notice the code ships something it does not show, fix the system now (or list it as drift with a reason the user chose), do not just report it. In review mode, report it instead: the fix is a maintain run after the review.
+Any UI change, however small, that touches a token, a component's look or copy, a variant, a size, a state or a usage rule updates the system in the same piece of work: tokens file, component guideline and preview, and the drift list. When you are asked about the system and notice the code ships something it does not show, fix the system now (or list it as drift with a reason the user chose), do not just report it. In review mode, report it instead: the fix is a maintain run after the review.
 
 ## Process (maintain mode)
 
 1. **Read the system first**: its start page, the token file and the component guidelines the request touches; and the code's token source, so you know the current state on both sides.
 2. **Decide if it is new.** Search for an existing token or component that already does the job; extend or reuse before adding. A new one needs a name, a value or behaviour, a usage rule and an example.
-3. **Record it** in the system (token entry, component guideline with states and a preview, usage and "do not") and publish it with the procedure in `get design`. Do this for small changes too, in place, with the same care as for a new component. Token names and preview markup follow the `coding-standards` guides (run the skill first, `args`: `design-system: <files you will write>`, once per conversation).
+3. **Record it** in the system (token entry, component guideline with states and a preview, usage and "do not") and publish it with the procedure in `get design`. Token names and preview markup follow the `coding-standards` guides (run the skill first, `args`: `design-system: <files you will write>`, once per conversation).
 4. **Keep the code in step**: list what the `frontend` skill must add to the token source, or record the item under the drift list with its reason; never edit application UI from here.
 5. **Check consumers** of a renamed or changed element in the pages and in the code with Graphify’s `query_graph` tool and note what must follow.
 6. **Report** what changed in the system, the drift left, and the follow-ups for `uxui` (boards to update) and `frontend` (code to add).
@@ -43,7 +43,7 @@ Maintain mode: the system change set (tokens, components, rules), the drift list
 
 ## Optional tools (MCP)
 
-Browser (the `yads:playwright-cli` skill, load it with `Skill`; else `mcp__playwright__*`), review mode: render the built page in each state the design names and at each width (`resize`, `open --mobile`), screenshot it (`screenshot --filename=.playwright-cli/<page>-<state>-<width>.png`: an explicit `--filename` is relative to the current directory, so keep the git-ignored `.playwright-cli/` prefix) and compare it with the mockup; note the viewport used. Which servers exist and their fallbacks: `.claude/scripts/project-info.sh get "integrations#Optional tools"`; a missing server is not a blocker.
+Browser (the `yads:playwright-cli` skill, load it with `Skill`; else `mcp__playwright__*`), review mode: render the built page in each state the design names and at each width (`resize`, `open --mobile`), screenshot it (`screenshot --filename=.playwright-cli/<page>-<state>-<width>.png`: an explicit `--filename` is relative to the current directory, so keep the git-ignored `.playwright-cli/` prefix) and compare it with the mockup; note the viewport used. Servers and fallbacks: `.claude/scripts/project-info.sh get "integrations#Optional tools"`; a missing one is not a blocker.
 
 ## Good practices
 

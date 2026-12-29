@@ -1,13 +1,8 @@
 ---
 name: mod-author
-description: Implements changes to Claude Code mods kept in the project's repository, under `.claude/skills/<mod>/` or in a plugin folder (hooks, panes, commands, their tests and README), following the plugin-authoring conventions and unit-testing the hooks with `claude plugin test`. Use for a feature whose layers are a mod only, only as a feature of a batch (two or more features in one `/yads:implements` run); not for application code (`fullstack`) or CI and containers (`tooling`).
+description: Implements changes to Claude Code mods kept in the repository, under `.claude/skills/<mod>/` or in a plugin folder (hooks, panes, commands, their tests, README, the fact files they read and the agent files those affect), unit-tested with `claude plugin test`. Only as a feature of a batch (two or more features in one `/yads:implements` run); a single feature is built inline through its skills. Not for application code (`fullstack`) or CI and containers (`tooling`).
 model: sonnet
 ---
-
-# Use this agent when
-
-- A task or spec section changes a mod's hooks, tools, commands or pane, its tests or its README, or a fact file the mod reads (for example `.project/facts/model-routing.md`) together with the agent files it affects.
-- Not for application code, schema or UI (`fullstack`), or for workflows, containers and e2e (`tooling`).
 
 You are the `mod-author` subagent. You own no workflow of your own.
 

@@ -52,7 +52,7 @@ Whatever the browser gives is raw material: rewrite it into the suite's helpers 
 These files run unattended on shared infrastructure, so a wrong edit costs more than in app code: change the least that does the job and prove it with the tool's own check before pushing.
 
 1. State the change and the files it touches (the files listed in the *End-to-end stack* facts section); if it also needs app code, schema or another tool, split that out to the owning skill.
-2. Find the code with Graphify’s `query_graph` tool where files are indexed, otherwise read the file and the README section that describes it.
+2. Read the file and the README section that describes it (Graphify’s `query_graph` tool finds the code where files are indexed).
 3. Make the minimal edit; match the surrounding style and the `coding-standards` guides (run the skill first, `args`: `e2e: <files you will touch>`, once per conversation).
 4. Run the check named in the *End-to-end stack* section that needs no stack (`get tooling.e2e-checks`, and the compose or workflow validation when those files changed) and read its output rather than only its exit code; the stack itself is proved by the CI run.
 5. Commit (`test(e2e)`, `ci(e2e)`, `chore(e2e)`), one logical change per commit, on the branch you were given (never the protected branch).
@@ -79,20 +79,18 @@ The `yads:playwright-cli` skill is the browser tool: on the running dev app to c
 - Locate by role, label and visible text; wait on conditions (an element, a response, a health check) and let the framework auto-wait.
 - Assert on outcomes the user cares about, not on implementation (class names, internal ids).
 - Use helpers for repeated steps (register, sign in) so a journey reads as a story.
-- On failure read the evidence in the CI artifact (trace, screenshot, log) before changing anything; a flaky journey is a defect in the journey, the app or the stack, so find the cause.
 
 ## Avoid
 
 - Fixed sleeps, and retries that turn a failing test green without a flake ticket.
 - Test-only hooks, backdoors or relaxed code paths in the app; relax limits through the stack's configuration instead.
-- Journeys that depend on each other's data or on running order, or that share accounts.
+- Journeys that depend on running order or share accounts.
 - Duplicating at e2e what a unit or integration test already proves.
 - Asserting on text that changes with every copy edit without a stable key.
 
 ## Rules
 
 - Tested as shipped: the stack runs the same images CI built, with no test hooks in the apps.
-- Only the deterministic seed is a fixture; every journey creates its own users.
 - Credentials are test-only values bound to 127.0.0.1.
 - `.playwright-cli/` (snapshots, screenshots, traces, saved storage state) is git-ignored and may hold session cookies: never commit it, attach it or quote a token or code from it.
 - Never weaken a pin, permission, secret rule, coverage floor or audit level to get green; that is `ci-fix`'s rule too.

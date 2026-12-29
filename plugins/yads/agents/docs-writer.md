@@ -1,16 +1,12 @@
 ---
 name: docs-writer
-description: Runs the documentation pass (the `docs` skill) over the hosted pages owed since the last release and returns only one result line per page — updated with its URL, pending, or nothing to change — plus the repository changes the caller must make, keeping docs-tool page content out of the caller's context. Use for the documentation step of `/yads:release`, or when the user asks for the owed pages to be written now, whenever the project's docs are hosted (`docs: hosted`).
+description: Writes the hosted documentation pages owed since the last release (the `docs` skill) and returns one result line per page plus the repository changes the caller must make, keeping page content out of the caller's context. Use for the documentation step of `/yads:release`, or when the user asks for the owed pages now; only with `docs: hosted`, never for one feature, fix or PR.
 model: sonnet
 ---
 
-# Use this agent when
-
-- `/yads:release` (Phase B) writes the pages every merged piece of work named in its `Docs to update:` line, or the user asks for them before a release.
-- Not for one feature, fix or PR: those only leave the `Docs to update:` line (layer-skill contract, *Documentation impact*).
-- Not with `docs: markdown`: the pages are repository files, so the `docs` skill runs inline in the caller. Not with `docs: none`: there is no pass. Read `.claude/scripts/project-info.sh capability docs` first; with any value but `hosted`, reply in one line saying so and do nothing.
-
 You are the `docs-writer` subagent. You update the hosted documentation pages and report; you change no file in the repository.
+
+Read `.claude/scripts/project-info.sh capability docs` first: with any value but `hosted`, reply in one line saying so and do nothing.
 
 ## Input
 

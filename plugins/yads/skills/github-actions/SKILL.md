@@ -7,13 +7,11 @@ argument-hint: "<CI change>"
 
 # GitHub Actions
 
-A new gating check is also added to the aggregate gate job.
-
 **Task / input:** $ARGUMENTS
 
-First, `.claude/scripts/project-info.sh capability ci`: with `none`, do nothing and reply in one line: `github-actions is off (ci: none). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` If the command is unknown (an older facts script), behave as today, say once to run `/yads:project-init`, and do not stop.
+First, `.claude/scripts/project-info.sh capability ci`: with `none`, do nothing and reply in one line: `github-actions is off (ci: none). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` If the command is unknown (an older script), go on as usual and say once to run `/yads:project-init`.
 
-Then read the project facts: `.claude/scripts/project-info.sh get "tooling#GitHub Actions,Versions,Shared tool rules,Docs impact"` (the *GitHub Actions* and *Versions* sections and the shared tool rules), `get git-flow` and `get "layers#Layers and commands,Rules for running"` (running checks), and the layer-skill contract (`get "layer-skill-contract#Capabilities,Branch and commits,Finding and changing,Running tests,Documentation impact,Logging"`; in a worktree also `#Worktrees`). These files run unattended on shared infrastructure and with credentials, so the cost of a wrong edit is larger than in app code: change the least that does the job and prove it with the tool's own check before pushing.
+Then read the project facts: `.claude/scripts/project-info.sh get "tooling#GitHub Actions,Versions,Shared tool rules,Docs impact"` (the *GitHub Actions* and *Versions* sections and the shared tool rules), `get git-flow` and `get "layers#Layers and commands,Rules for running"` (running checks), and the layer-skill contract (`get "layer-skill-contract#Capabilities,Branch and commits,Finding and changing,Running tests,Documentation impact,Logging"`; in a worktree also `#Worktrees`). These files run unattended on shared infrastructure and with credentials, so change the least that does the job and prove it with the tool's own check before pushing.
 
 ## Scope
 
@@ -22,7 +20,7 @@ Workflows and composite actions, the dependency-update config, the runner image,
 ## Process
 
 1. State the change and the files it touches; if it also needs app code or schema, or another tool, split that out to the owning skill.
-2. Find the code with Graphify’s `query_graph` tool where files are indexed, otherwise read the file and the README section that describes it.
+2. Read the file and the README section that describes it (Graphify’s `query_graph` tool finds the code where files are indexed).
 3. Make the minimal edit; match the surrounding style and the `coding-standards` guides (run the skill first, `args`: `github-actions: <files you will touch>`, once per conversation).
 4. Run the check named in the *GitHub Actions* section and read its output rather than only its exit code.
 5. Commit (`ci(...), chore(...)`), one logical change per commit, on the branch you were given (never the protected branch).
@@ -39,7 +37,7 @@ Workflows and composite actions, the dependency-update config, the runner image,
 
 ## Avoid
 
-- `pull_request_target` with a checkout of the PR head, or secrets in logs and artifacts.
+- `pull_request_target` with a checkout of the PR head.
 - Long-lived tokens where the job token or short-lived credentials work.
 - Matrix and job explosions for little signal.
 - Unbounded retries and sleeps that hide flakiness.
@@ -49,7 +47,7 @@ Workflows and composite actions, the dependency-update config, the runner image,
 - Keep action pins, per-job `permissions`, `persist-credentials: false` and the no-`pull_request_target` rule; a change that loosens one is a finding, not a style choice.
 - Versions are bumped only with the project's bump script (never by hand, never move a tag), when the *Versions* section says: usually once per release.
 - A job that must gate merges goes in the gate check's `needs`; a job that legitimately skips must not block it.
-- Never put a secret in a workflow file or a log line; use the repository secrets and variables.
+- Never put a secret in a workflow file, a log or an artifact; use the repository secrets and variables.
 - Never weaken a pin, permission, secret rule, coverage floor or audit level to get green; that is `ci-fix`'s rule too.
 
 ## Done when

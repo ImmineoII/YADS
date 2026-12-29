@@ -9,7 +9,7 @@ argument-hint: "<route, query or service to test>"
 
 **Task / input:** $ARGUMENTS
 
-First, `.claude/scripts/project-info.sh capability integration-tests`: with `off`, do nothing and reply in one line: `integration-test is off (integration-tests: off). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` If the command is unknown (an older facts script), behave as today, say once to run `/yads:project-init`, and do not stop.
+First, `.claude/scripts/project-info.sh capability integration-tests`: with `off`, do nothing and reply in one line: `integration-test is off (integration-tests: off). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` If the command is unknown (an older script), go on as usual and say once to run `/yads:project-init`.
 
 Then read the project facts: `.claude/scripts/project-info.sh get "layers#Layers and commands,Tests"` (commands and the shared and integration *Tests* sections) and decide which layer the target belongs to.
 
@@ -34,7 +34,7 @@ Then read the project facts: `.claude/scripts/project-info.sh get "layers#Layers
 
 ## Optional tools (MCP)
 
-Database server (`mcp__postgres__*`): inspect the state a test leaves behind when an assertion on it fails, read-only. Which servers exist and their fallbacks: `.claude/scripts/project-info.sh get "integrations#Optional tools"`; a missing server is not a blocker.
+Database server (`mcp__postgres__*`): inspect the state a test leaves behind when an assertion on it fails, read-only. Servers and fallbacks: `.claude/scripts/project-info.sh get "integrations#Optional tools"`; a missing one is not a blocker.
 
 ## Good practices
 

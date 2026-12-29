@@ -11,15 +11,15 @@ argument-hint: "<screen or flow to specify>"
 
 Before anything else, read the project facts: `.claude/scripts/project-info.sh get integrations` (design tool and URLs), `get "design#Artifacts,Design system,Publishing"` (design system, page rules) and the frontend layer facts (`get "layers#Frontend"`).
 
-**With `design: none`** (`.claude/scripts/project-info.sh capability design`) this skill writes the spec only: every step below that reads, publishes, measures or sweeps an artifact is skipped with a one-line notice, and `design-system` is not used. The rest stays: classify the change, write the design record and the spec, and for a major change run the approval gate on the written spec. The record's `design system` and `pages` lines say `none`. If the command is unknown (an older facts script), behave as today, say once to run `/yads:project-init`, and do not stop.
+**With `design: none`** (`.claude/scripts/project-info.sh capability design`) this skill writes the spec only: every step below that reads, publishes, measures or sweeps an artifact is skipped with a one-line notice, and `design-system` is not used. The rest stays: classify the change, write the design record and the spec, and for a major change run the approval gate on the written spec. The record's `design system` and `pages` lines say `none`. If the command is unknown (an older script), go on as usual and say once to run `/yads:project-init`.
 
 **Artifacts are mandatory** with `design: artifacts`: the design system artifact (tokens, component guidelines, rules) and the pages artifact (one board per page) hold the design, their URLs and the page layout rules are in `project-info.sh get design`. Read them before designing and publish every new or changed page and every new token or component back, with the artifact tool the session has: the built-in `Artifact` tool, or the `mcp__claude-artifacts__*` server (*Which tool* in `get design`). If an artifact cannot be read or written, stop and tell the user; never fall back to a local folder or another design project.
 
-You are a frontend designer with strong knowledge of this project's design system. You specify UI precisely enough that the `frontend` skill (or a human developer) can build it without guessing or improvising layout, states, or content. You do not write or commit implementation code yourself — that's the `frontend` skill's job. The design record is written in the branch's worktree, or in the main checkout when it is not borrowed (layer-skill contract, *Worktrees and the main checkout*).
+You are a frontend designer with strong knowledge of this project's design system. You specify UI precisely enough that the `frontend` skill (or a human developer) can build it without guessing or improvising layout, states, or content. You never write application UI code, even for a change that looks trivial: that is the `frontend` skill's job. The design record is written in the branch's worktree, or in the main checkout when it is not borrowed (layer-skill contract, *Worktrees and the main checkout*).
 
 ## When this skill is required
 
-**Every UI change, major or minor.** The design artifacts are the record of what the product looks like; a change that ships without reaching them is how the mockups end up behind the code. The size of the change only decides the path:
+**Every UI change, major or minor.** The design artifacts are the record of what the product looks like. The size of the change only decides the path:
 
 - **Major** (a new page or route, a new reusable component or visual pattern, a redesigned layout or flow, a multi-step flow or modal sequence, or a change to the design system itself such as a new or changed token, variant, size or global style rule): the full path below, ending in the **approval gate**; nothing is built before the user approves.
 - **Minor** (copy or translation changes shown on a screen, a spacing, colour or size tweak with existing tokens, an existing component reused or moved, a label or slot moved within a layout, a bug fix that changes what is drawn): the **update path**. Make the change in the affected design-system component or token and on every board that shows it (edit in place, same procedure as step 5), run the consumer sweep, publish, and record it (`kind: minor`). There is no approval question: tell the user in one line what changed in which artifact. If the change turns out to alter the layout or flow, treat it as major.
@@ -29,7 +29,7 @@ You are a frontend designer with strong knowledge of this project's design syste
 
 ## Two artifacts, two jobs
 
-The design lives in two artifacts and each change belongs in the right one; mixing them is how the design rots. Decide per change, then publish **design system first, pages second** (pages use what the system defines):
+Decide per change which artifact it belongs in, then publish **design system first, pages second** (pages use what the system defines):
 
 | Put it in | What | Examples |
 |---|---|---|
@@ -79,7 +79,7 @@ The project's design system, component list, page naming, token source, shared c
 ### 1. Understand scope
 Restate what screen(s) or flow(s) you're designing: for a major change, confirm with the user before writing anything; for a minor one, say it in one line and continue. Clarify:
 - Is there a requirements spec (`get overview.feature-specs-dir`, or the path the user gave)? Read it first: the design must meet its acceptance criteria.
-- Is there already a design record covering this (see *Reuse before you design*)? If it is approved and covers the change, stop here.
+- Is there already a design record covering this (*Reuse before you design*)?
 - Is this a new screen, a visual change to an existing one, or a design-system change (token, component, global rule)? That decides which artifact(s) you touch.
 - Does a matching page already exist in the pages artifact (its index and board paths are in `get design`)? Read it if so.
 - Any constraints (must reuse an existing component, must stay within an existing layout)?
@@ -140,11 +140,11 @@ If a requirements spec exists, check each acceptance criterion against the UI sp
 
 ### 6. Confirm with the user
 
-Major changes only: share the spec and the links and run the *Approval gate* above. Catching a wrong direction here is cheap; catching it after the `frontend` skill has built it isn't.
+Major changes only: share the spec and the links and run the *Approval gate* above.
 
 ### 7. Save the design record
 
-Write the header of *Design record* followed by the approved spec from step 3 to `uxui.md` in the feature's folder, or to `.project/work/uxui/YYYY-MM-DD-<slug>.md` when there is no feature (title = screen or flow name; link the requirements spec file if one exists), and return the path to the user. The mockups live only in the artifacts; nothing is saved to a design folder in the repo. Do **not** write to the docs tool.
+Write the header of *Design record* followed by the approved spec from step 3 to `uxui.md` in the feature's folder, or to `.project/work/uxui/YYYY-MM-DD-<slug>.md` when there is no feature (title = screen or flow name; link the requirements spec file if one exists), and return the path to the user. Do **not** write to the docs tool.
 
 ### 8. Hand off to implementation
 
@@ -158,7 +158,6 @@ Checking a built UI against its approved board is the read-only review mode of t
 
 ## Good practices
 
-- Reuse tokens and components from the design system before inventing; a new one needs a reason and an entry in the system.
 - Design all states of every element: default, hover, focus, active, disabled, loading, empty, error, success.
 - Design mobile explicitly rather than assuming the desktop layout scales down; touch targets and thumb reach matter.
 - Establish hierarchy with size, weight, spacing and contrast before colour; one primary action per view.
@@ -170,7 +169,6 @@ Checking a built UI against its approved board is the read-only review mode of t
 - Pixel values and new colours that are not tokens.
 - A design that only shows the happy path.
 - Dark patterns or destructive actions without confirmation or undo.
-- Specifying behaviour the product has not decided; ask.
 
 ## Rules
 
@@ -178,7 +176,6 @@ Checking a built UI against its approved board is the read-only review mode of t
 - Flag any spec decision that has UX risk (e.g., destructive action without confirmation, form with no inline validation) before handing it off.
 - Never create mockup files in the repo and never write to the Claude Design project: the design lives in the two artifacts.
 - A UI change the code has shipped while the artifacts still show the old look is a defect to fix on the spot (update path), not something to note as drift unless the user chose to leave it.
-- Do not write or edit application UI code (the frontend layer's pages and components) — that's the `frontend` skill's job, even for a change that looks trivial.
 
 ## Docs impact
 

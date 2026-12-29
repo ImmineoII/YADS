@@ -55,14 +55,13 @@ Report: root cause, files changed, commits, PR URL, note path, and the documenta
 
 ## Optional tools (MCP)
 
-Browser: the `yads:playwright-cli` skill (load it with `Skill`) reproduces a UI bug from the shell and keeps the evidence: `console`, `requests`, `tracing-start`/`tracing-stop`, a screenshot (all in the git-ignored `.playwright-cli/`, never committed); for a bug a journey already shows, read the CI failure of that journey (the e2e skill's *Failing or flaky journey*), never run e2e locally (`e2e: ci`; with `e2e: local`, run that journey through `test-runner`, `scope: journey`). Browser servers (`mcp__playwright__*`, `mcp__chrome-devtools__*`) are the fallback, and chrome-devtools also gives a performance trace. Database server (`mcp__postgres__*`): check the data state, read-only on the development database. GitHub server (`mcp__github__*`): linked issues and threads, else `gh`. Which servers exist and their fallbacks: `.claude/scripts/project-info.sh get "integrations#Optional tools"`; a missing server is not a blocker.
+Browser: the `yads:playwright-cli` skill (load it with `Skill`) reproduces a UI bug from the shell and keeps the evidence: `console`, `requests`, `tracing-start`/`tracing-stop`, a screenshot (all in the git-ignored `.playwright-cli/`, never committed); for a bug a journey already shows, read the CI failure of that journey (the e2e skill's *Failing or flaky journey*), never run e2e locally (`e2e: ci`; with `e2e: local`, run that journey through `test-runner`, `scope: journey`). Browser servers (`mcp__playwright__*`, `mcp__chrome-devtools__*`) are the fallback, and chrome-devtools also gives a performance trace. Database server (`mcp__postgres__*`): check the data state, read-only on the development database. GitHub server (`mcp__github__*`): linked issues and threads, else `gh`. Servers and fallbacks: `.claude/scripts/project-info.sh get "integrations#Optional tools"`; a missing one is not a blocker.
 
 ## Avoid
 
 - Fixing the symptom (a null check, a retry, a sleep) without knowing the cause.
 - Changing several things at once so nothing can be attributed.
 - Removing the logging or test that exposed the bug.
-- Widening the fix into a refactor; note it as a follow-up.
 
 ## Rules
 

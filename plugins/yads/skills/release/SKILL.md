@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 **Task / input:** $ARGUMENTS
 
-**Capabilities.** `.claude/scripts/project-info.sh capability release`: with `off`, do nothing and reply in one line: `release is off (release: off). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` Also read `capability ci` and `capability branching`. If the command is unknown (an older facts script), behave as today, say once to run `/yads:project-init`, and do not stop.
+**Capabilities.** `.claude/scripts/project-info.sh capability release`: with `off`, do nothing and reply in one line: `release is off (release: off). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` Also read `capability ci` and `capability branching`. If the command is unknown (an older script), go on as usual and say once to run `/yads:project-init`.
 
 Promotion is manual and never part of `/yads:implements`. This skill does two things in order: **A. review** (the gate) and **B. prepare** (documentation, versions and the paperwork); the user merges, tags and deploys. Per-feature branches already got diff-scoped reviews through `pr-manager`, before their PR opened (code plus applicable security, privacy and contract checks). Phase A is the one full pass over everything about to reach the protected branch, where drift between features that each looked fine on their own shows up. It runs on the range `origin/<protected>...origin/<integration>`, before the promotion PR exists or while it is open, and Claude does all of it.
 
@@ -42,7 +42,7 @@ If the verdict is **blocked**, stop here: report the findings and do not run pha
 
 ## Phase B — Prepare (only after *ready* or *ready with follow-ups*)
 
-1. **What is going out.** `git log --oneline <protected>..<integration>` and the feature folders finished in that range (`feature-archive-dir` in `get overview`, `result.md`, newest history rows). Group by user-visible change: features (id, title, one line from the spec's Goal), fixes, tooling/infra, dependency updates. Mark breaking changes and anything that needs operator action.
+1. **What is going out.** `git log --oneline <protected>..<integration>` and the feature folders finished in that range (`feature-archive-dir` in `get overview`, `result.md`, newest history rows). Group by what the user sees, never a list of commits: features (id, title, one line from the spec's Goal), fixes, tooling/infra, dependency updates. Mark breaking changes and anything that needs operator action.
 2. **Release branch: documentation and versions**, the two things every other PR leaves to the release. Work in a worktree on a branch made from the integration branch (`git worktree add --no-track -b chore/release-<YYYY-MM-DD> .project/worktrees/release origin/<integration>`, then `cd` there).
    - **Documentation** (`docs: hosted`; with `markdown` or `none` there is nothing to do; left out in quick mode). Collect the pages owed: `git grep -n 'Docs to update:' -- .project/features .project/work .project/memory/history.md`, the documentation rows of `pending.md`, and nothing else. Group them **by page**, not by feature, and spawn the `docs-writer` agent with that list, the range and the paths of the `result.md` files; with more than about ten pages, one agent per area of `get docs-map`, started together. Handle the replies as its *For the caller* section says: each `Docs to update:` that was applied becomes `Docs updated: <URLs>`.
    - **Versions.** Run the version script of `get release` against the protected branch as its base (never by hand) and commit only the version files, `chore(version): bump app versions`. A changed app gets the next minor version. Add `--major` only when the open promotion pull request of step A1 has the label `major`, exactly that name (`gh pr view <PR#> --json labels --jq 'any(.labels[]; .name == "major")'`); with no pull request yet, or on a trunk, run it without. When the review found a change that breaks a public address or answer, say so in the report and remind the owner of the label `major`; never add it yourself. Nothing changed means nothing is owed. Say which tags the merge will create (`git tag --list` for the existing ones).
@@ -54,18 +54,13 @@ If the verdict is **blocked**, stop here: report the findings and do not run pha
 
 ## Good practices
 
-- Review the whole range being promoted, not just the last PR; the risk is in the interactions.
-- Derive the checklists from the diff (migrations, variables, images), not from memory.
 - For each migration say whether it is additive or destructive, and what happens if the app is rolled back while it is applied.
 - Write the rollback note before you need it: previous image tags, reversible or not, the switch that disables the change.
 - Prefer a small release: if the range is large, say so and suggest splitting.
-- Keep the report factual; mark anything you could not verify.
 
 ## Avoid
 
 - Calling a release ready with CI red, pending or unverified, or with `ci: none` on a failing local check.
-- Tagging, merging or deploying yourself; those stay manual.
-- Listing every commit as a changelog; group by what the user sees.
 
 ## Rules
 

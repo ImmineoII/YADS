@@ -9,9 +9,9 @@ argument-hint: "<container change>"
 
 **Task / input:** $ARGUMENTS
 
-First, `.claude/scripts/project-info.sh capability containers`: with `off`, do nothing and reply in one line: `docker is off (containers: off). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` If the command is unknown (an older facts script), behave as today, say once to run `/yads:project-init`, and do not stop.
+First, `.claude/scripts/project-info.sh capability containers`: with `off`, do nothing and reply in one line: `docker is off (containers: off). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` If the command is unknown (an older script), go on as usual and say once to run `/yads:project-init`.
 
-Then read the project facts: `.claude/scripts/project-info.sh get "tooling#Containers,Shared tool rules,Docs impact"` (the *Containers* section and the shared tool rules), `get git-flow` and `get "layers#Layers and commands,Rules for running"` (running checks), and the layer-skill contract (`get "layer-skill-contract#Capabilities,Branch and commits,Finding and changing,Running tests,Documentation impact,Logging"`; in a worktree also `#Worktrees`). These files run unattended on shared infrastructure and with credentials, so the cost of a wrong edit is larger than in app code: change the least that does the job and prove it with the tool's own check before pushing.
+Then read the project facts: `.claude/scripts/project-info.sh get "tooling#Containers,Shared tool rules,Docs impact"` (the *Containers* section and the shared tool rules), `get git-flow` and `get "layers#Layers and commands,Rules for running"` (running checks), and the layer-skill contract (`get "layer-skill-contract#Capabilities,Branch and commits,Finding and changing,Running tests,Documentation impact,Logging"`; in a worktree also `#Worktrees`). These files run unattended on shared infrastructure and with credentials, so change the least that does the job and prove it with the tool's own check before pushing.
 
 ## Scope
 
@@ -20,7 +20,7 @@ Dockerfiles and compose files as listed in the *Containers* section. Environment
 ## Process
 
 1. State the change and the files it touches; if it also needs app code or schema, or another tool, split that out to the owning skill.
-2. Find the code with Graphify’s `query_graph` tool where files are indexed, otherwise read the file and the README section that describes it.
+2. Read the file and the README section that describes it (Graphify’s `query_graph` tool finds the code where files are indexed).
 3. Make the minimal edit; match the surrounding style and the `coding-standards` guides (run the skill first, `args`: `docker: <files you will touch>`, once per conversation).
 4. Run the check named in the *Containers* section and read its output rather than only its exit code.
 5. Commit (`build(...), chore(...)`), one logical change per commit, on the branch you were given (never the protected branch).
@@ -38,14 +38,13 @@ Dockerfiles and compose files as listed in the *Containers* section. Environment
 ## Avoid
 
 - `latest` tags, build tools and caches left in the final image.
-- Secrets in build args, layers or compose literals.
 - Publishing ports or binding to all interfaces that only need local access.
 - Different images for CI and for what is deployed.
 
 ## Rules
 
 - Run `docker compose ... config` on every compose file you touch and build the touched image.
-- Test-only credentials stay bound to 127.0.0.1; never bake a secret into an image or a compose literal.
+- Test-only credentials stay bound to 127.0.0.1; never put a secret in an image layer, a build arg or a compose literal.
 - Keep image names and build contexts consistent with what CI builds and the e2e stack loads.
 - Never weaken a pin, permission, secret rule, coverage floor or audit level to get green; that is `ci-fix`'s rule too.
 

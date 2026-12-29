@@ -9,7 +9,7 @@ argument-hint: "<what to document>"
 
 Hosted pages are written once per release, from the `Docs to update:` lines each merged piece of work left (layer-skill contract, *Documentation impact*); pages in the repository are written with the change. The user can ask for a page at any time. Code, requirements and feature status are not documentation: they live in `.project/`.
 
-**Capability.** `.claude/scripts/project-info.sh capability docs`: with `none`, do nothing and reply in one line: `docs is off (docs: none). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` With `markdown`, the docs tool below is the repository folder `get integrations.docs-dir`: edit the pages `docs-map` names with `Edit` and `Write`, with no page ids or registry, never touch `pending.md` for it, and leave the files to the caller to commit on the working branch. If the command is unknown (an older facts script), behave as today, say once to run `/yads:project-init`, and do not stop.
+**Capability.** `.claude/scripts/project-info.sh capability docs`: with `none`, do nothing and reply in one line: `docs is off (docs: none). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` With `markdown`, the docs tool below is the repository folder `get integrations.docs-dir`: edit the pages `docs-map` names with `Edit` and `Write`, with no page ids or registry, never touch `pending.md` for it, and leave the files to the caller to commit on the working branch. If the command is unknown (an older script), go on as usual and say once to run `/yads:project-init`.
 
 **Task / input:** $ARGUMENTS
 
@@ -34,7 +34,7 @@ When triggered by an orchestrator, read the Architecture section of the requirem
 
 **With `docs: hosted`, page IDs live in the registry named by `project-info.sh get integrations.docs-registry`: read it first and use the IDs directly; never search the docs tool or walk the hub to find a page. Keep that registry current whenever you create, rename, move or delete a page.** The areas, which page a change touches, the pages that moved, the topics that have no page, the rules for every page, and the docs-tool rules (documentation only, what to do when the tool is unreachable) are in `project-info.sh get docs-map`. When a `Docs to update:` line names a page by an old name or number, look it up in *Pages that moved* and make the change on the page it became. Skip only a page that *Topics with no page* lists: it was dropped, and that is not an error.
 
-Every page header states "current as of <date>"; refresh it when you edit. Write from the code, not from older docs.
+Every page header states "current as of <date>". Write from the code, not from older docs.
 
 ## Process
 
@@ -55,17 +55,14 @@ Every page header states "current as of <date>"; refresh it when you edit. Write
 
 ## Good practices
 
-- Write from the code and the running system, not from older docs; verify each claim you keep.
-- One page owns one topic: update the owner and link from elsewhere instead of copying.
+- Verify each claim you keep against the code and the running system.
+- One page owns one topic: update the owner and link to it (or to `CLAUDE.md`) instead of copying a text, table or procedure.
 - Follow the page rules of `docs-map` when it has them; else lead with what and why in a paragraph, then the how, then common mistakes. Keep examples runnable and short.
-- Mark the date a page is current as of; say plainly what is unknown.
 - Keep headings stable so links and the registry stay valid.
 
 ## Avoid
 
 - Documenting plans or status here (they live in the specs and history).
-- Rewriting a page that is mostly correct; make a targeted edit.
-- Duplicating a table or procedure that has a single owner page.
 - Pasting secrets, real addresses or personal data into examples.
 
 ## Rules
@@ -73,5 +70,4 @@ Every page header states "current as of <date>"; refresh it when you edit. Write
 - Write for a developer who is smart but new to this codebase. Do not assume context.
 - Prefer short sentences and concrete examples over abstract descriptions.
 - If you don't know something, say so — do not invent details to fill gaps.
-- Do not duplicate CLAUDE.md or another page — link to it.
 - Never document implementation details that change frequently (specific line numbers, internal variable names). Document behavior and contracts.

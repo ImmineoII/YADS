@@ -16,8 +16,8 @@ Before anything else, read the project facts: `.claude/scripts/project-info.sh g
 ## Process
 
 1. **Scope.** Name the package, the workspaces that use it and why it changes (advisory, feature need, routine update). Use Graphify’s `query_graph` tool on its imports to see what depends on it.
-2. **Read before bumping.** Read the changelog or release notes between the old and new version for breaking changes, removed APIs, engine requirements and peer-dependency changes. Classify the update as patch, minor or major.
-3. **Change in the smallest unit.** One package (or one Dependabot group) per change, using the project's package manager and lockfile tooling from the facts; never hand-edit a lockfile. Call sites rewritten for a new API follow the `coding-standards` guides of their files (run the skill first, `args`: `dependency-update: <files you will touch>`, once per conversation).
+2. **Read before bumping.** Read the changelog or release notes between the old and new version for breaking changes, removed APIs, engine requirements and peer-dependency changes. Classify the update as patch, minor or major; passing tests do not replace the notes.
+3. **Change in the smallest unit.** One package (or one Dependabot group) per change, using the project's package manager and lockfile tooling from the facts; never hand-edit a lockfile, or delete it to "fix" a conflict. Call sites rewritten for a new API follow the `coding-standards` guides of their files (run the skill first, `args`: `dependency-update: <files you will touch>`, once per conversation).
 4. **Prove it.** Run typecheck, lint and the tests of every workspace that uses it, then build the affected image when the package affects the build. Read the output, not just the exit code.
 5. **Audit.** Re-run the audit for the touched workspace and report the findings before and after; say what remains and why (no fix available, dev-only, not reachable).
 6. **Deliver** on a branch of the chore kind (name pattern in `git-flow.md`) with a conventional commit that names the package, versions and the reason; the PR is handled by `pr-manager`.
@@ -37,10 +37,6 @@ Classify by reachability (production dependency or dev-only, is the vulnerable c
 
 ## Avoid
 
-- Bumping everything in one change and then bisecting a red build.
-- Hand-editing lockfiles or deleting them to "fix" a conflict.
-- Merging a major because "the tests pass" without reading the notes.
-- Silencing an audit finding without recording why.
 - Adding a dependency for something a few lines of code or the platform already does.
 
 ## Docs impact

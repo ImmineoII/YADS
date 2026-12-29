@@ -102,8 +102,6 @@ Use `Write` and `Edit` for every file that is not a byte-for-byte copy (the Bash
 
 ## Rules
 
-- Detected values are proposals: the user confirms every fact before it is written.
 - Nothing project-specific goes into `.claude/`: answers land in `.project/` and `.claude/settings.local.json` only.
 - No secrets or personal data in any file; credentials stay in environment variables.
 - One approval per install command, and an install that fails is reported with its error, never retried in a loop or worked around.
-- Re-running is safe: present files and values are kept, only gaps are filled.

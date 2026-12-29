@@ -57,18 +57,12 @@ Rewrite `current-state.md` from reality, in this fixed shape and nothing more: w
 
 ## Good practices
 
-- Record the outcome first, then the non-obvious part (the trade-off, the dead end, the reason); the diff already says what changed.
-- One row per logical piece of work, with a reference (commit, PR, finished-feature folder) so a reader can go deeper.
-- Write for a reader who was not there and has no context: absolute dates, full names of things, no "as discussed".
 - Put each fact in the file that owns it (history, decisions, lessons, pending) and link instead of repeating.
 - A decision states what was chosen, why, and what was rejected.
-- Keep current-state short and rewrite it; it is a snapshot, not a log.
 
 ## Avoid
 
 - Logging mid-way work or things that are only true in this conversation.
-- Storing secrets, tokens or personal data.
-- Rewriting old history rows to look tidier.
 - Trusting a remembered file or flag without checking it still exists.
 
 ## Rules

@@ -35,7 +35,6 @@ A list of mismatches (or "no drift"), each with both locations, the runtime effe
 - Keep error bodies in one stable shape with machine-readable codes; the message text is for humans and may change.
 - Validate inputs at the boundary and make the validation the source of the request type where the tooling allows it.
 - Document the status codes each route can return; a client can only handle what it knows about.
-- Check the existing consumers with Graphify’s `query_graph` tool before widening or narrowing a type.
 
 ## Avoid
 
