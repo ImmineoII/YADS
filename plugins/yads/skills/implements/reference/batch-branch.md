@@ -6,7 +6,7 @@ Read by `implements` when a group has two or more features, and when a batch rec
 
 **In a run of several groups** the batch branch has no push and no PR of its own: after its review and fixes it joins the run branch, which is delivered once for all the groups. `run-branch.md` says how, and wins over *Deliver* and *Clean up after the merge* below.
 
-**What joins.** The features of the plan that start from the run base or from the batch branch. A feature stacked on the open PR of a dependency outside the batch does not join: it is delivered alone after the batch, as a single feature is. When the plan has fewer than two features that join, there is no batch branch, and each one is delivered as a single feature. A batch branch that exists is delivered as a batch, also when only one feature is left on it.
+**What joins.** The features of the plan that start from the run base or from the batch branch, and those built ahead from an earlier head of the run branch (`build-ahead.md`). A feature stacked on the open PR of a dependency outside the batch does not join: it is delivered alone after the batch, as a single feature is. When the plan has fewer than two features that join, there is no batch branch, and each one is delivered as a single feature. A batch branch that exists is delivered as a batch, also when only one feature is left on it.
 
 **A feature delivered alone** was still built in a worktree by a worker that ran no tests. It stays in that worktree. When its turn comes (after the batch, if there is one), check that the worktree is clean, `cd` there and run Phases B to D on it as for a single feature, starting with the tests its worker reported. It leaves the batch record, which is deleted when it holds no other feature.
 

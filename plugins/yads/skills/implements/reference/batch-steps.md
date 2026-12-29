@@ -31,7 +31,7 @@ Everything here is reading: write nothing, not even the claim, until the plan is
 
    Example: F5 depends on F9, and F7 has a heavy overlap with both. F5 and F7 have no path, so F5 → F7 is added. F7 and F9 now have one (F9 → F5 → F7). The steps are F9, then F5, then F7.
 5. **Print the plan**, then start without asking:
-   - the steps in order, with their features;
+   - the steps in order, with their features, and how many are built at once (`3 at once, then 1`); when it is one at a time from start to end, the reason in one line;
    - for each feature not in step 1, the reason: depends on, or heavy overlap (with the component, table or enum), with the other id. "Both change a schema" is not a reason. When the order goes against the ids, say which dependency decides it;
    - the expected overlaps, with the files;
    - the features not built in this run, with the reason;
@@ -39,7 +39,7 @@ Everything here is reading: write nothing, not even the claim, until the plan is
 
 ## Build a step
 
-Every feature of a batch is built by a build subagent, also when it is alone in its step: the main session then holds only the reports, not the code of every step. A run of one feature is built in the main session, without one.
+Every feature of a batch is built by a build subagent, also when it is alone in its step: the main session then holds only the reports, not the code of every step. A run of one feature is built in the main session, without one. In a run of several groups, some features of this one may already be built, and features of later groups are built beside it (`build-ahead.md`).
 
 - **Write the batch record first** (`batch-branch.md`, *Batch record*), then create the worktrees of this step only.
 - **The step base.** In step 1 it is the run base (`SKILL.md`, *The run base*; usually the fetched `origin/<integration>`), one commit for all of them. In a later step it is the head of the batch branch when the feature starts: with an early start (below) the previous step is joined and its tests are running, otherwise it is `tested` and the main checkout is put back. Write it in the record: it is the commit the feature's own work starts from.
@@ -50,7 +50,7 @@ Every feature of a batch is built by a build subagent, also when it is alone in 
   - A failure in the running tests is handled in the batch worktree, by the rules of `batch-branch.md`, while the build goes on. When its fix changes a shape, route or type that a feature being built uses, tell that subagent with `SendMessage`; when it has already finished, adapt its code after the joining, as a fix commit of its feature, before the tests of its step.
 - **Create the worktrees yourself**, one per feature, as for a single feature (`implements`, *Git branch policy*: the command, a worktree or branch that exists already), with the step base as `<base>`. Check that `git -C <dir> rev-parse HEAD` prints the step base, and that the folder is git-ignored (`git check-ignore -q .project/worktrees/x`, otherwise add `**/.project/worktrees/` to `.git/info/exclude`). The orchestrator stays in the main checkout or moves with `cd`, never `EnterWorktree`.
 - **Do not use `isolation: "worktree"`.** It branches from the remote's default branch (`origin/HEAD`), which can be the protected branch with an older layout, and never from the batch branch. The subagent then starts without the skills, the facts or whole folders, and either stops or builds on the wrong code.
-- **Spawn all the features of the step in one message** (those that wait for the main checkout follow in a second one) with `Agent` and no `isolation`. Tell each subagent its absolute worktree directory: it works only there (it borrows the main checkout only to generate a migration or another file, and puts it back at once), starts with `cd <dir>`, and stops if `git branch --show-current` is not its feature branch.
+- **Spawn all the features of the step in one message** (those that wait for the main checkout follow in a second one) with `Agent` and no `isolation`, at most 4 at once unless the user gives another number: the others start as each one ends. Tell each subagent its absolute worktree directory: it works only there (it borrows the main checkout only to generate a migration or another file, and puts it back at once), starts with `cd <dir>`, and stops if `git branch --show-current` is not its feature branch.
 - **When a subagent that borrows ends or fails**, run `main-checkout.sh status`. A borrow still in its name blocks the others: copy the files it generated to its worktree, clean up as the contract's *Generated files* says, then `return` with its name.
 - **When they are all built and the previous step is `tested`, join the step** (`batch-branch.md`, *Join a step*).
 

@@ -39,7 +39,7 @@ Several design sessions can run at the same time, one per terminal. Each works o
 
 **Shared design artifacts.** The design system and the pages are the same for every session. When `uxui` publishes, read the live version just before, apply only this feature's change to it, and publish on that version. After a conflict read it again and apply the change again; never send back a copy read earlier, which would undo another session's design. Name boards after the screen, never after a draft or an id.
 
-**A feature that is being built.** Before changing the spec or the row of an existing feature, look for its id in the `implement` claim (`status`) and in the batch records (`<main checkout>/.project/worktrees/batch-*.md`). When it is there, say that it is being built and ask before writing.
+**A feature that is being built.** Before changing the spec or the row of an existing feature, look for its id in the `implement` claim (`status`) and in the records of batches and of features built ahead (`<main checkout>/.project/worktrees/batch-*.md`, `ahead-*.md`). When it is there, say that it is being built and ask before writing.
 
 ## `list` (or no input)
 

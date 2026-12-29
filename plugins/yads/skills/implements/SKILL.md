@@ -22,7 +22,7 @@ This skill only **builds** features, following each `.project/features/active/<i
 
 **Phases:** A Development → B Tests → C Records → D PR & review. **One batch at a time:** a run delivers one batch and stops, unless the user picked several groups. What is left waits for the next run (*Report*), which can start while this PR waits for CI (*Phase D*).
 
-**Several groups in one run.** Only when the user picked more than one group in the question of `reference/suggest-groupings.md`; ids given in the command are always one batch. Read `reference/run-branch.md` before planning such a run; where it differs from this file or the batch files, it wins.
+**Several groups in one run.** Only when the user picked more than one group in the question of `reference/suggest-groupings.md`; ids given in the command are always one batch. Read `reference/run-branch.md` and `reference/build-ahead.md` before planning such a run: the groups are joined one after another, but features of a later group that nothing holds back are built at the same time as the first ones. Where they differ from this file or the batch files, they win.
 
 **One batch, one PR, in ordered steps.** Two or more features of one group are a **batch**, whatever they change or depend on. Before planning one, read `reference/batch-steps.md` (planning, building, what differs in every phase) and `reference/batch-branch.md` (joining, tests, delivery); where they differ from the phases below, they win. The phases below are for one feature, with its own branch, commits and PR.
 
@@ -41,6 +41,7 @@ This skill only **builds** features, following each `.project/features/active/<i
 **Unfinished runs come first.** Before planning, look in `<main checkout>/.project/worktrees/`:
 - `batch-*.md` that names an id of the input: continue that batch (`reference/batch-branch.md`, *Resume*) and build nothing twice.
 - `run-*.md`, or `implement-queue.md` (its older name): settle it first (`reference/run-branch.md`, *A record found before planning*).
+- `ahead-F<n>.md` for an id of the input: it is already built (`reference/build-ahead.md`, *When the run does not go as planned*).
 
 **Pending first.** Before new work, retry every open item of `.project/memory/pending.md` (as fetched) whose blocker may have cleared (docs tool, credential, runner). Mark it done with `/yads:memory pending done <n>`, or leave it with a fresh note, written in the feature's worktree once it exists.
 
@@ -70,13 +71,13 @@ Spec, backlog, archive, `result.md` and memory changes ride on the PR that deliv
 1. **Check the dependencies.** A `Depends` id that is not in `backlog.md` is looked up in `backlog-done.md`: there, it is finished; in neither, the feature is `blocked` with "unknown dependency <id>" in the report. A single feature whose dependency is unfinished and has no open PR is not built: give the `/yads:implements` command that includes the dependency when it is `todo`, or else its run or block reason.
 2. **Plan:** print it and start. When nothing can be built, start nothing and say why. A part of a spec that needs specialist knowledge no available skill has, and that its `Skills consulted` line does not settle: run `project-skills` with `gap: <what is missing>` before building. An unclear base branch is a doubt: ask.
 3. **Build.** Create the worktree (*Git branch policy*), set the feature `in-progress` in the index there, read the project's lessons for the layers of the spec (`"${YADS_PLUGIN_ROOT:-.claude}/scripts/lessons.sh" for <layer skills>`), then:
-   - **One feature → in this context, no subagent.** One `Skill` call per layer, only the layers of the spec's Architecture section, in dependency order (its `Skills consulted` line gives owner and order), carrying each layer's finalized shapes forward:
+   - **A run of one feature → in this context, no subagent.** One `Skill` call per layer, only the layers of the spec's Architecture section, in dependency order (its `Skills consulted` line gives owner and order), carrying each layer's finalized shapes forward:
      - **data model** → `db`; **API / shared types** → `backend`, against the finalized schema; **frontend** → `frontend`, against the finalized contract and the `uxui` spec named in the spec;
      - **repo tooling** → the skill of each tool the spec lists: `github-actions` (workflows, runners), `docker` (images, compose), `env-config` (variables, bring-up), `e2e` (independent of the app layers, so at any point). A tool whose capability is off is not run (`ci`, `containers`, `e2e`).
      - **Design check**, once per feature, before `frontend`: when the spec has a UI change, follow `reference/design-check.md`, with `design: none` too; `no UI change` skips it.
      - Pass each skill the absolute worktree folder, and "do not log to memory yourself and do not write to the docs tool; just report `Docs impact:`".
      - Tests, typecheck, lint, migrations and browser checks run in the borrowed main checkout: one borrow per layer and its fix loop, not one per command, because each switch reloads the dev servers.
-   - **A batch → one build subagent per feature, step by step:** `reference/batch-steps.md`, *Build a step*. This is the only case that spawns build subagents.
+   - **A batch → one build subagent per feature, step by step:** `reference/batch-steps.md`, *Build a step*. **A run of several groups → a build subagent for every feature**, also the only one of its group: `reference/build-ahead.md`. No other case spawns build subagents.
    - **Project skills** that the `Skills consulted` line names run beside the skill of their layer; a build subagent gets their names and paths in its prompt.
    - **Self-check**, once per feature, after its last layer: follow `reference/self-check.md` (the feature's own diff, four questions), fix what it finds and test it. Its `Self-check:` lines go in `result.md`; an open point is put to the user before the feature counts as built.
    - **Done when:** every acceptance criterion is implemented; the self-check is done; lint and typecheck pass; changes are committed (one commit per logical unit, `type(scope): description`); no debug code, dead code, `console.log`s or TODOs remain.
