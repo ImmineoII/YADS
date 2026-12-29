@@ -14,9 +14,9 @@ The rules all code here follows, whatever the layer, plus one guide per language
 ## Load at need
 
 1. **Pick the guides.** Take the calling skill's row in `.claude/scripts/project-info.sh get "coding-standards#Guides per skill"`, then add any guide the files in the arguments need from the table below. A caller with no row, or a repository without that facts file: use the table alone.
-2. **Read only what applies.** Every guide ends with a checklist: a one-line fix needs that checklist, a new module the whole guide. Then read the project's notes for the same languages (`get "coding-standards#<Language>"`, e.g. `#TypeScript,Prisma`): they say where this repository adds to or differs from the guide.
+2. **Read only what applies**, from this skill's folder. A small fix (a few lines, no new function, type or component) needs only each guide's checklist: `sed -n '/^## Checklist/,$p' references/<guide>.md`. Anything larger needs the whole guide. Then read the project's notes for the same languages (`get "coding-standards#<Language>"`, e.g. `#TypeScript,Prisma`): they say where this repository adds to or differs from the guide.
 3. **Once per conversation.** When this skill is already loaded (an earlier layer of the same task), it is not invoked again: read only the guides, and their project notes, not read yet.
-4. **Patterns.** When the change adds a module, an abstraction, an extension point or a second variant of something, also read `references/patterns.md` and the instances in `get "coding-standards#Patterns in use"`.
+4. **Patterns.** Only when the change adds an abstraction, an extension point or a second variant of something, or a module with no similar one to copy. Look first at the instances in `get "coding-standards#Patterns in use"`. When none fits, read the list in `references/patterns.md` (`sed -n '/^## Contents/,/^## /p'`), then only the section that holds the pattern (`sed -n '/^## <Section>/,/^## /p'`), never the whole file.
 5. **No guide** for a language: apply the principles below and the conventions of the surrounding files.
 
 | Guide | When the change touches |
@@ -31,7 +31,7 @@ The rules all code here follows, whatever the layer, plus one guide per language
 | [yaml](references/yaml.md) | workflows, composite actions, compose files, other YAML config |
 | [dockerfile](references/dockerfile.md) | `Dockerfile*`, `.dockerignore` |
 | [javascript](references/javascript.md) | `.mjs`, `.js`, `.cjs`: Node scripts, tool configs |
-| [patterns](references/patterns.md) | a new module, abstraction, extension point or variant |
+| [patterns](references/patterns.md) | a new abstraction, extension point or variant (step 4) |
 
 ## Precedence
 
@@ -61,9 +61,9 @@ A comment says what the code cannot: why it is this way, a constraint, a guarant
 - **Names** use the domain's words (`effectiveCity`, `isUserVerified`, `MAX_PENDING_PER_USER`): booleans read as questions (`is`, `has`, `can`, `should`), functions as verbs, units in the name when the type lacks them (`timeoutMs`, `ttlDays`). No abbreviation the codebase does not already use.
 - **Functions** do one thing at one level of abstraction. Guard clauses and early returns keep the main path flat; past three levels of nesting, extract.
 - **Parameters**: more than three, or two of the same type side by side, become an options object; a boolean that switches behaviour becomes two functions or a named variant.
-- **Types model states**: a union of states rather than optional flags that can contradict each other; derive values rather than storing copies that drift.
+- **Types model states**: a union of states rather than optional flags that can contradict each other; one source of truth for each value, and derive the rest rather than storing copies that drift.
 - **Duplication**: two copies are tolerable; extract at the third, or as soon as two copies must change together. Never merge code that only looks alike.
-- **Side effects at the edges**: rules and calculations are pure functions; database, network, files, clock, randomness and environment sit in a thin shell around them and are passed in where tests need control.
+- **Side effects at the edges**: rules and calculations are pure functions; database, network, files, clock, randomness and environment sit in a thin shell around them and are passed in where tests need control. Code that is hard to test asks for this split, not for more mocks.
 - **Named constants** for numbers and strings with meaning (limits, page sizes, codes), declared next to their single use or in the module that owns them.
 - **Cohesive modules**: one purpose per file; split before it passes a few hundred lines or the layer's own limit.
 - **Delete** dead code, unused exports and parameters, retired flags; git keeps the history.
@@ -75,18 +75,16 @@ A comment says what the code cannot: why it is this way, a constraint, a guarant
 - **Solve a present problem**: a pattern earns its place for a second variant, an extension point, a test seam or a rule repeated three times, never for an imagined future.
 - **Prefer simple forms**: functions and closures over class hierarchies, composition over inheritance, a data table (registry, map from key to handler) over a growing `if`/`switch` chain.
 - **Name it** in a comment when the shape is not obvious, so the next person extends it instead of working around it.
-- Catalogue with when to use, when not and what each looks like: `references/patterns.md`.
 
 ## Good practices
 
 - **Boundaries**: parse untrusted input (request, environment, file, third-party response) once at the edge into typed values, then trust the types. Shape outputs with an explicit list of fields.
 - **Errors**: fail fast with a specific error; handle it where something useful can be done (translate, retry, clean up) and let it propagate otherwise. An error ignored on purpose says why. Users see stable codes or translated messages; details go to the logs.
-- **State**: immutable by default (`const`, `readonly`, new values instead of mutation); one owner and one source of truth for each piece of state.
+- **State**: immutable by default (`const`, `readonly`, new values instead of mutation).
 - **Dependencies point inwards**: shared code knows no app, apps never import each other, a lower layer never imports a higher one.
 - **Concurrency**: assume two requests at once; rely on constraints, transactions and atomic statements, not check-then-write.
-- **Security**: parameterized queries, no shell or SQL assembled from input, no secret or personal data in code, logs or comments, least privilege.
+- **Security**: parameterized queries, no SQL, shell, HTML or URL assembled from input (parameters, argument arrays, escaping APIs), no secret or personal data in code, logs or comments, least privilege.
 - **Performance**: measure first; avoid the known traps (N+1 queries, unbounded lists, work repeated on every render); bound everything (page sizes, timeouts, retries, caches).
-- **Testability** is a design check: code that is hard to test is asking for logic to be separated from effects, not for more mocks.
 - **Tools own formatting**: run lint and typecheck; no hand-formatting against them, no style churn in a functional diff, no new suppression to get green.
 
 ## Before you commit

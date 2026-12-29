@@ -26,7 +26,6 @@ For `.ts` and `.tsx`: compiler settings, modules, types, functions, errors and a
 
 ## Functions
 
-- Small, pure where possible, early returns, an options object past three parameters (see the principles in `SKILL.md`).
 - Do not mutate arguments: return new objects (`{ ...prev, field }`) and arrays (`[...items, x]`, `[...items].sort(cmp)`).
 - `map`, `filter` and `reduce` for transformations; `for…of` for effects, early exits and `await` in sequence. Never `forEach` with an `async` callback: nothing waits for it.
 - Classes only where they earn it: `Error` subclasses, or a framework that requires a class. A stateful utility is a factory function returning an object of closures.
@@ -46,12 +45,11 @@ For `.ts` and `.tsx`: compiler settings, modules, types, functions, errors and a
 - Parse numbers explicitly (`Number(x)` then `Number.isFinite`, `Number.parseInt(x, 10)`); a database count may arrive as `bigint`: convert at the boundary.
 - `??` for defaults (`||` also replaces `0` and `''`); optional chaining for values that are genuinely optional, not to hide a bug.
 - `===` always; `Object.hasOwn` when a lookup key comes from input (`__proto__` and friends).
-- Never build SQL, HTML, shell commands or URLs by concatenating input: parameters, escaping APIs, `URL` and `URLSearchParams`.
+- URLs are built with `URL` and `URLSearchParams`, never by concatenating input.
 
 ## Comments
 
-- `/** … */` on exported functions, types and fields whose meaning the name and type do not carry: one sentence first, more only for a constraint or a trap. No `@param` tags that repeat the types; `@deprecated` names the replacement.
-- `//` on the line above the code it explains, for the why inside a function.
+- `/** … */` for doc comments, `//` above the line it explains. No `@param` tags that repeat the types; `@deprecated` names the replacement.
 
 ## Checklist
 

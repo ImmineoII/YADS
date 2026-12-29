@@ -5,12 +5,14 @@ The patterns that pay their way in a web stack of this kind (a typed server with
 ## Contents
 
 - Structure: thin handler, pure core, factory with closures, facade, plugin or middleware
-- Variation: adapter and registry, strategy map, variant prop, data-driven configuration
+- Variation: adapter and registry, strategy map, data-driven configuration
 - Boundaries: parse at the edge, response mapper, allow-list guard, errors translated at the edge, typed control-flow errors
-- State: reducer, derived state, URL as state, single source and generator
+- Sources: single source and generator
 - Writes: idempotent and atomic writes, guarded side effect
 - Test seams: injected dependency with a default, factory with defaults, controlled clock
 - Anti-patterns
+
+Variant props, reducers, derived state and state in the URL are in `react.md`.
 
 ## Structure
 
@@ -51,11 +53,6 @@ The patterns that pay their way in a web stack of this kind (a typed server with
 - Not: two cases that will stay two; an `if` reads better.
 - Looks like: `const ORDER_BY: Record<SortKey, OrderBy[]> = { recent: […], oldest: […] }`; the key type comes from the shared union, so a missing entry fails to compile.
 
-**Variant prop.** A component that looks different in a few places takes a `variant`, `size` or `tone` prop with a closed union of values.
-- Use: one component with two or three looks or densities.
-- Not: behaviours so different the props become a tangle; split into two components that share a sub-component.
-- Looks like: `variant?: 'default' | 'field'` and a map from variant to classes; never a copied component with one class changed.
-
 **Data-driven configuration.** A table of records drives behaviour (fields, environments, checks, routes) instead of code per case.
 - Use: lists that grow by rows; an allow-list that must be reviewed in one place.
 - Not: rows that each need their own logic (that is an adapter registry).
@@ -76,7 +73,7 @@ The patterns that pay their way in a web stack of this kind (a typed server with
 **Allow-list guard.** A value from outside is accepted only if it is one of a known set; anything else falls back or fails.
 - Use: sort keys, enums from query strings, table or column names picked by input.
 - Not: free text.
-- Looks like: `const SORTS = ['recent', 'oldest'] as const; const sort = SORTS.includes(v) ? v : 'recent'`.
+- Looks like: `const SORTS = ['recent', 'oldest'] as const; const sort = SORTS.find((s) => s === v) ?? 'recent'`, which needs no cast.
 
 **Errors translated at the edge.** Low-level errors (a unique violation, a missing foreign key, a provider failure) become stable status codes and error codes in the handler.
 - Use: every database or remote error a client can cause (409 for a race on a unique key, 404 for a vanished row).
@@ -88,22 +85,7 @@ The patterns that pay their way in a web stack of this kind (a typed server with
 - Not: ordinary validation that can run before the transaction starts.
 - Looks like: `class AlreadyDone extends Error {}` … `if (err instanceof AlreadyDone) return reply.code(409).send({ error: 'already_processed' })`.
 
-## State
-
-**Reducer.** State with several related fields and transitions lives in a pure reducer with a discriminated union of actions.
-- Use: forms and flows with many fields, steps or interdependent flags.
-- Not: one or two independent values (`useState`).
-- Looks like: `function reducer(state: State, action: Action): State` in a plain module with its own unit test; the hook exposes intent-named functions.
-
-**Derived state.** A value computable from other state is computed when needed, never stored and kept in sync.
-- Use: totals, filtered lists, flags such as `canSubmit`, labels.
-- Not: an expensive computation shown to be slow (memoize it, still derived).
-- Looks like: `const canSubmit = rating > 0 && comment.trim().length >= MIN` in render, not a `useEffect` that sets state.
-
-**URL as state.** Shareable view state (search, filters, sort, page) lives in the URL; the form edits a draft applied on submit.
-- Use: anything a user may bookmark, share or reload.
-- Not: transient UI state (an open menu, a hover).
-- Looks like: pure `fromUrl(params)` and `toQueryString(filters)` functions, a hook that replaces the URL when the applied filters change.
+## Sources
 
 **Single source and generator.** One declarative source produces every derived artefact (example env file, docs table, types).
 - Use: facts that must appear in several places.
@@ -114,7 +96,7 @@ The patterns that pay their way in a web stack of this kind (a typed server with
 
 **Idempotent and atomic writes.** A write that may be retried or raced is safe by construction.
 - Use: counters, "first time" detection, claims and approvals, anything a double click or a retry can repeat.
-- Not: needed when a unique constraint already makes the second attempt a clean conflict.
+- Not: a write whose unique constraint already turns the second attempt into a clean conflict.
 - Looks like: `INSERT … ON CONFLICT DO UPDATE`, an upsert, `updateMany({ where: { id, status: 'PENDING' } })` then checking `count`, or a row lock (`FOR UPDATE`) before a check-then-write.
 
 **Guarded side effect.** A side effect that must not break the request (an e-mail, a cleanup, a metric) is isolated: it is awaited with its own error handling, or deliberately fire-and-forget with a caught rejection and a comment.

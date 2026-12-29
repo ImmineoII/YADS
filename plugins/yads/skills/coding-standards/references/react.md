@@ -7,7 +7,7 @@ Components, hooks, pages and client state (React with a server-rendering framewo
 - A component does one job and renders from props and state. Fetching and effects live in a hook; pure logic (reducers, mappers, validation, URL ↔ filter mapping) lives in plain `.ts` modules, unit-tested without rendering.
 - A page composes: it wires hooks to presentational components and holds little markup of its own.
 - Props are a typed interface (`<Component>Props`) destructured in the signature; callback props are `onX`, the handlers inside are `handleX`.
-- Variants over forks: a component that looks different in a few places takes a `variant`, `size` or `tone` prop with a closed union; never copy a component to change a class.
+- Variants over forks: a component that looks different in a few places takes a `variant`, `size` or `tone` prop with a closed union and a map from variant to classes; never copy a component to change a class. When the behaviours differ so much that the props tangle, split it into two that share a sub-component.
 - Lists use a stable `key` from the data's id, never the index for items that can move, be inserted or removed.
 - Conditional rendering with a real boolean: `items.length > 0 && <List />`, never `items.length && …`, which renders `0`.
 - When a file mixes concerns or piles up `useState` calls, extract a hook, a reducer or a sub-component (the layer rules set the limits).
@@ -25,8 +25,8 @@ Components, hooks, pages and client state (React with a server-rendering framewo
 - Server data belongs to the data layer: a query library (one key per resource and parameters, invalidated or updated after a mutation) when the app uses one, otherwise a dedicated hook per resource that owns loading, error and stale-response handling. Never copy fetched data into a global store.
 - Client state stays local (`useState`, `useReducer`); a global store only for what many distant components share (the signed-in user), kept minimal.
 - Derive, do not sync: a value computable from props or state is computed during render (`useMemo` only when measurably expensive), never mirrored into state by an effect.
-- Shareable view state (search, filters, sort, page) lives in the URL; a form edits a draft and applies it on submit.
-- A reducer is a pure function with a discriminated union of actions, tested on its own; the hook exposes intent-named functions (`setRating`, `submit`), not `dispatch`.
+- Shareable view state (search, filters, sort, page) lives in the URL, through pure `fromUrl(params)` and `toQueryString(filters)` functions; a form edits a draft and applies it on submit. Transient state (an open menu) does not.
+- Several related fields or steps go in a reducer (one or two independent values stay `useState`): a pure function in a plain module with a discriminated union of actions, tested on its own; the hook exposes intent-named functions (`setRating`, `submit`), not `dispatch`.
 
 ## Effects and hooks
 
@@ -52,12 +52,6 @@ Components, hooks, pages and client state (React with a server-rendering framewo
 
 - Paginate or virtualize long lists; load heavy client-only widgets lazily; images with explicit dimensions (through the framework's image component when the project uses its optimizer; the project notes say whether it does).
 - Avoid new object or array literals as props of memoized children or as effect dependencies.
-- Measure (React profiler, a performance trace) before optimizing.
-
-## Comments
-
-- `{/* … */}` in JSX only to label a region whose purpose the component names do not show ("only when a provider is configured or connected").
-- `//` above an effect or a dependency choice that is not obvious ("re-sync the draft only when the query string changes").
 
 ## Checklist
 
