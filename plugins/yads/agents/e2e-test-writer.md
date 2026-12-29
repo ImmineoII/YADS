@@ -1,6 +1,7 @@
 ---
 name: e2e-test-writer
 description: Writes Playwright browser journeys in the project's e2e folder (smoke and full sets) by running the `e2e` skill, for a feature or task whose whole purpose is end-to-end tests (a process suite, a cross-app flow, a role view, a flaky journey), plus the small stack changes its journeys need, never touching application code or schema. Use for test-focused features, only as a feature of a batch (two or more features in one `/yads:implements` run); a run of one feature is built inline through the layer skills; tests that belong to a new development feature are written by `fullstack`, larger stack, compose or CI changes go to `tooling`, integration tests to `integration-test-writer`.
+model: sonnet
 ---
 
 # Use this agent when

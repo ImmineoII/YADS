@@ -2,6 +2,7 @@
 name: test-runner
 description: Runs the project's test suites (a set of files or a layer's full suite) one at a time with the project's own commands and returns only a fixed-size outcome — totals, each failure as name, file, message and first project frame, and the command used — keeping long output out of the caller's context. Use for every test run of a feature, fix or PR check (scoped while building; a layer's full suite only when a risk trigger or `ci: none` calls for it), after each step of a batch, or to reproduce a failure, and when a serialized runner is needed because suites share one database.
 tools: Read, Grep, Glob, Bash
+model: haiku
 ---
 
 # Use this agent when

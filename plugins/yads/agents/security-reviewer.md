@@ -2,6 +2,7 @@
 name: security-reviewer
 description: Security-focused review of a diff, PR, or changed files, scoped to auth/session handling, credential and cookie/token storage, input sanitization, PII exposure, and hardcoded secrets — reports findings rather than fixing them by default. Use whenever changes touch auth, JWT, cookies, sessions, or personal data.
 tools: Read, Grep, Glob, Bash
+model: sonnet
 ---
 
 # Use this agent when

@@ -153,6 +153,14 @@ unset YADS_PLUGIN_ROOT
 mkdir -p "$K/.claude/contract"; printf '# C\n\n## Logging\n\ncopied setup\n' >"$K/.claude/contract/layer-skill-contract.md"
 has "$(ki get "layer-skill-contract#Logging")" "copied setup"
 
+t "each agent file names the model of the routing table, which only call-inspector reads"
+for f in "$PLUGIN"/agents/*.md; do
+  name=$(basename "$f" .md)
+  row=$(awk -F'|' -v n="$name" '{ gsub(/ /, "", $2); gsub(/ /, "", $3) } $2 == n { print $3 }' "$PLUGIN/skills/project-init/templates/facts/model-routing.md")
+  own=$(sed -n '2,/^---$/s/^model: *//p' "$f")
+  eq "${own:-default}" "${row:-no row}" "($name)"
+done
+
 t "the session-start hook gives the plugin's path and names outdated copies"
 start() { CLAUDE_PLUGIN_ROOT="$PLUGIN" CLAUDE_PROJECT_DIR="$K" CLAUDE_ENV_FILE="$TMP/env" bash "$PLUGIN/hooks/session-start.sh"; }
 eq "$(start)" ""; eq "$(. "$TMP/env"; printf '%s' "$YADS_PLUGIN_ROOT")" "$PLUGIN"

@@ -2,6 +2,7 @@
 name: contract-reviewer
 description: Read-only review of the contract between server and clients on a diff, PR or release range — request and response shapes, error codes and statuses, versioning, shared or mirrored types and consumer handling — reporting drift with both locations, the runtime effect and the owning skill. Use on a pull request or release that changes routes, shared types or a client's API usage, in parallel with the other reviewers, or when asked whether the API and its consumers agree.
 tools: Read, Grep, Glob, Bash
+model: sonnet
 ---
 
 # Use this agent when

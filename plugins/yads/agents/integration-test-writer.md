@@ -1,6 +1,7 @@
 ---
 name: integration-test-writer
 description: Writes integration tests for routes, queries and server rules against the real database by running the `integration-test` skill, for a feature or task whose whole purpose is tests (a route group, a 401/403/not-found/conflict matrix, a role matrix, a race on a unique resource, backend coverage under the floor), never touching application code or schema. Use for test-focused features, only as a feature of a batch (two or more features in one `/yads:implements` run); a run of one feature is built inline through the layer skills; tests that belong to a new development feature are written by `fullstack`, unit tests by `fullstack`, browser journeys by `e2e-test-writer`.
+model: sonnet
 ---
 
 # Use this agent when

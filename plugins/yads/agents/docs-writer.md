@@ -1,6 +1,7 @@
 ---
 name: docs-writer
 description: Runs the documentation pass (the `docs` skill) over the hosted pages owed since the last release and returns only one result line per page — updated with its URL, pending, or nothing to change — plus the repository changes the caller must make, keeping docs-tool page content out of the caller's context. Use for the documentation step of `/yads:release`, or when the user asks for the owed pages to be written now, whenever the project's docs are hosted (`docs: hosted`).
+model: sonnet
 ---
 
 # Use this agent when

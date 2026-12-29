@@ -1,6 +1,7 @@
 ---
 name: tooling
 description: Implements repository tooling changes by running the tooling skills a spec names, in order — `github-actions` (workflows, CI, Dependabot), `docker` (images, compose), `env-config` (variables, bring-up) and `e2e` (the e2e stack and its configuration) — against a spec or task, never touching application code or schema. Use for CI, container, environment and e2e-stack features, only as a feature of a batch (two or more features in one `/yads:implements` run); a run of one feature is built inline through the layer skills; use `e2e-test-writer` for e2e journeys, `integration-test-writer` for integration tests, `fullstack` for application changes (and unit tests) and `mod-author` for Claude Code mods under `.claude/skills/<mod>/`.
+model: sonnet
 ---
 
 # Use this agent when

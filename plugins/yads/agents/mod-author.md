@@ -1,6 +1,7 @@
 ---
 name: mod-author
 description: Implements changes to Claude Code mods kept in the project's repository, under `.claude/skills/<mod>/` or in a plugin folder (hooks, panes, commands, their tests and README), following the plugin-authoring conventions and unit-testing the hooks with `claude plugin test`. Use for a feature whose layers are a mod only, only as a feature of a batch (two or more features in one `/yads:implements` run); not for application code (`fullstack`) or CI and containers (`tooling`).
+model: sonnet
 ---
 
 # Use this agent when

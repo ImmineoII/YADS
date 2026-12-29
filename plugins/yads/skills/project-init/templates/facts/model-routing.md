@@ -4,7 +4,7 @@ Read at each subagent spawn by the `call-inspector` plugin, when it is installed
 
 - Model: `default`, `haiku`, `sonnet`, `opus` or `fable`.
 - Effort: `default`, `low`, `medium`, `high`, `xhigh` or `max`.
-- `default` leaves that field to the session's choice. A spawn that already names a model or an effort keeps it; forks, teammates and workflow agents are never changed. An unknown value ignores its row and shows one notice per session.
+- `default` leaves that field to the agent's own file (the `yads` agents name a model there, the same as in this table), else to the session. Without `call-inspector` only the agent files count. A spawn that already names a model or an effort keeps it; forks, teammates and workflow agents are never changed. An unknown value ignores its row and shows one notice per session.
 
 | Agent type              | Model   | Effort  |
 | ----------------------- | ------- | ------- |

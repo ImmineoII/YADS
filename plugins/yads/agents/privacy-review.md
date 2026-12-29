@@ -2,6 +2,7 @@
 name: privacy-review
 description: Read-only privacy review of a diff, PR, feature or area — what personal data is collected, stored, logged, exposed, retained and deleted, and whether it is minimal and justified — reporting findings with an owner. Use on a pull request that adds or touches personal data, logging, tracking, a cookie or storage identifier or a third-party processor, in parallel with the other reviewers.
 tools: Read, Grep, Glob, Bash
+model: sonnet
 ---
 
 # Use this agent when
