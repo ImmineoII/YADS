@@ -110,25 +110,6 @@ plan_jobs() {
   done <"$TABLE"
 }
 
-# True when a row's tool is not installed for its working directory: for `npx <tool>`, no node_modules/.bin/<tool> from
-# there up to the root of the checkout; for any other command, a package.json with no node_modules.
-dependencies_missing() {
-  local dir="$1" cmd="$2" word tool=""
-  local -a words
-  read -ra words <<<"$cmd"
-  if [[ "${words[0]}" == npx ]]; then
-    for word in "${words[@]:1}"; do [[ "$word" == -* ]] || { tool="/.bin/$word"; break; }; done
-  elif [[ ! -f "$ROOT/$dir/package.json" ]]; then
-    return 1
-  fi
-  dir="$ROOT/$dir"
-  while [[ "$dir" == "$ROOT"* ]]; do
-    [[ -e "$dir/node_modules$tool" ]] && return 1
-    dir="${dir%/*}"
-  done
-  return 0
-}
-
 # --- Generated files (column `fresh`, AC8) ----------------------------------------------------------------------------
 
 # True when the output of a type check says a module of the generated folder is not there although its source is.
@@ -316,7 +297,7 @@ done
 
 declare -A NOT_INSTALLED=()
 for i in "${!JOB_CMD[@]}"; do
-  if ! dependencies_missing "${JOB_WORKDIR[i]}" "${JOB_CMD[i]}"; then RUN+=("$i"); continue; fi
+  if ! dependencies_missing "$ROOT" "${JOB_WORKDIR[i]}" "${JOB_CMD[i]}"; then RUN+=("$i"); continue; fi
   [[ -z "${NOT_INSTALLED[${JOB_WORKDIR[i]}]:-}" ]] || continue
   NOT_INSTALLED[${JOB_WORKDIR[i]}]=1
   say "${JOB_WORKDIR[i]}: not checked, its dependencies are not installed in this checkout"

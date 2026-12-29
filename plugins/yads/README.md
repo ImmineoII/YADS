@@ -27,12 +27,12 @@ the commands then have no `yads:` prefix (`/implements`).
 
 ## Commit check
 
-Off until `/yads:project-init` turns it on: until then, lint and the type check run after every edit. On a yes
-it copies `scripts/check-commit.sh` and the library it loads into the repository's `.claude/` folder, and a
-`pre-commit` that runs it into the repository's hooks folder, never over a `pre-commit` or a `core.hooksPath` already
-there. Then an edit runs only the lint of the edited file, and `git commit` runs lint and the type check once per app
-and refuses an error in the commit's own files. `git commit --no-verify` skips it, except for Claude: the guard
-refuses that.
+Off until `/yads:project-init` turns it on: until then, the type check runs after every edit, with any lint set to run
+at the edit, and Claude is told only what fails. On a yes it copies `scripts/check-commit.sh` and the library it loads
+into the repository's `.claude/` folder, and a `pre-commit` that runs it into the repository's hooks folder, never over
+a `pre-commit` or a `core.hooksPath` already there. Then `git commit` runs lint and the type check once per app and
+refuses an error in the commit's own files, and an edit runs only the checks set to `edit` (by default none).
+`git commit --no-verify` skips it, except for Claude: the guard refuses that.
 
 ## Changing files
 

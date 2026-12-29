@@ -94,6 +94,26 @@ path_from_workdir() {
   printf '%s%s\n' "$up" "$rel"
 }
 
+# True when a row's tool is not installed for its working directory: for `npx <tool>`, no node_modules/.bin/<tool> from
+# there up to the root of the checkout; for any other command, a package.json with no node_modules.
+#   dependencies_missing <root> <working directory> <command>
+dependencies_missing() {
+  local root="$1" dir="$2" cmd="$3" word tool=""
+  local -a words
+  read -ra words <<<"$cmd"
+  if [[ "${words[0]}" == npx ]]; then
+    for word in "${words[@]:1}"; do [[ "$word" == -* ]] || { tool="/.bin/$word"; break; }; done
+  elif [[ ! -f "$root/$dir/package.json" ]]; then
+    return 1
+  fi
+  dir="$root/$dir"
+  while [[ "$dir" == "$root"* ]]; do
+    [[ -e "$dir/node_modules$tool" ]] && return 1
+    dir="${dir%/*}"
+  done
+  return 0
+}
+
 # Runs a row's command in its working directory: run_row <root> <working directory> <command> [<file>...]. The paths
 # are data, never code: they reach the command as positional parameters, so `$(…)`, `;` or spaces in a file name stay
 # inert.
@@ -105,7 +125,7 @@ run_row() {
   (cd "$dir" && bash -c "$cmd" _ "$@" </dev/null 2>&1)
 }
 
-# Set by run_checks for callers that report failures (the edit hook ignores them): how many rows ran, and one
+# Set by run_checks for callers that report failures: how many rows ran, and one
 # "<exit status><TAB><command> (<working directory>)" entry per row that failed.
 CHECKS_RUN=0
 CHECKS_FAILED=()
@@ -114,6 +134,10 @@ CHECKS_FAILED=()
 # and the project checks, for an edit no commit check will follow; the file checks kept for the commit are left out,
 # since the edit has its own.
 CHECKS_WHEN=""
+
+# "yes" (the edit hook) leaves out, without a word, a row whose tool is not installed, as in a git worktree: it would fail
+# at every edit and say nothing about the code. Empty (check-files.sh) runs it, so the failure shows.
+CHECKS_SKIP_MISSING=""
 
 # The changed files whose type errors are shown, one per line, relative to the root (the edit hook sets the edited
 # file, check-commit.sh the files of the commit): a whole-project tsc row then shows their errors in full and only
@@ -277,6 +301,7 @@ run_checks() {
     if [[ -n "$CHECKS_WHEN" && "$moment" == commit ]]; then
       [[ "$CHECKS_WHEN" == edit-and-project ]] && ! is_file_check "$cmd" || continue
     fi
+    [[ "$CHECKS_SKIP_MISSING" == yes ]] && dependencies_missing "$root" "$workdir" "$cmd" && continue
     if is_file_check "$cmd"; then
       (( ${#files[@]} )) || continue
       if [[ "$cmd" == *"{files}"* ]]; then
