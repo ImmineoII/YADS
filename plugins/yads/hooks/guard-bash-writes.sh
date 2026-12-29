@@ -494,6 +494,8 @@ EXPANDED="$STRIPPED"
 # The first write to a project file, the first protected path written to or worked in, and the first write whose
 # target cannot be told.
 WRITE="" PROTECTED="" UNCLEAR=""
+# Inside double quotes a script writes its own quotes as \" (python3 -c "open(\".env\",\"w\")"): read them as the script does.
+SCRIPT_TEXT="${COMMAND//\\\"/\"}"
 while IFS=$'\t' read -r WHAT KIND HOW TARGET FULL; do
   case "$WHAT" in
     skip) block_commit "$KIND" ;;
@@ -505,9 +507,9 @@ while IFS=$'\t' read -r WHAT KIND HOW TARGET FULL; do
       PROTECTED="${PROTECTED:-$(protected_target "$FULL" "$ROOTS")}" ;;
     # A python or node command, not a word in a message, whose script, quoted or in a heredoc, writes a file.
     script)
-      script_writes_project "$COMMAND" || continue
+      script_writes_project "$SCRIPT_TEXT" || continue
       INSIDE="$(protected_target "$KIND/." "$ROOTS")"
-      [[ -n "$KIND" && -z "$INSIDE" ]] && ! script_writes_project "$(without_plain_paths "$COMMAND")" && continue
+      [[ -n "$KIND" && -z "$INSIDE" ]] && ! script_writes_project "$(without_plain_paths "$SCRIPT_TEXT")" && continue
       WRITE="${WRITE:-a python or node script writes a file}"
       UNCLEAR="${UNCLEAR:-a python or node script writes a file}"
       PROTECTED="${PROTECTED:-$INSIDE}" ;;

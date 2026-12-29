@@ -261,6 +261,10 @@ blocked "one of several sed files" "sed -i s/a/b/ src/a.ts .github/x.yml"
 blocked "cd behind builtin" "builtin cd .claude && echo x > y"
 blocked "a python script writing a plain path and a protected one" $'python3 - <<\'EOF\'\nopen("src/a.ts", "w").write("x")\nopen(".env", "w").write("x")\nEOF'
 blocked "a python script writing under a protected folder of the project" "python3 -c \"open('web/.claude/x.md','w').write('x')\""
+blocked "a python script with escaped quotes writing .env" 'python3 -c "open(\".env\",\"w\").write(\"x\")"'
+blocked "a python script with escaped quotes appending under .github" 'python3 -c "open(\".github/x\", \"a\").write(\"x\")"'
+allowed "a python script with escaped quotes writing a plain path" 'python3 -c "open(\"src/a.ts\",\"w\").write(open(\".env.example\").read())"'
+allowed "a python script with escaped quotes only reading .env" 'python3 -c "print(open(\".env\").read())"'
 blocked "a python script that changes folder" "python3 -c \"import os; os.chdir('.claude'); open('x.md','w').write('x')\""
 blocked "a python script run inside a protected folder" "cd .claude && python3 -c \"open('x.md','w').write('x')\""
 blocked "a python script with a path from its arguments" "python3 -c \"import sys; open(sys.argv[1],'w').write('x')\" .claude/x"
@@ -339,15 +343,19 @@ printf 'diff --git a/app/linked/x.ts b/app/linked/x.ts\nindex 1..2 100644\n--- a
 reset_proj() { git reset -q --hard; git clean -qfdx -e app/ab.ts; }
 # Applies a fixture and runs check-files.sh in the session of this project; extra arguments go to check-files.sh.
 checks_of() { local p="$1"; shift; git apply "$F/$p.patch" && CLAUDE_PROJECT_DIR=$R bash "$CHECK" --patch "$F/$p.patch" "$@"; }
-# Only the check lines: what the edit hook prints.
+# Only the check lines: what the edit hook prints on stderr when a check fails.
 check_lines() { sed -e '/^\[checks\]/d' -e '/^\[diff\]/,$d'; }
-hook_on() { printf '{"tool_input":{"file_path":"%s/%s"}}' "$R" "$1" | CLAUDE_PROJECT_DIR=$R bash "$HOOK"; }
+hook_on() { printf '{"tool_input":{"file_path":"%s/%s"}}' "$R" "$1" | CLAUDE_PROJECT_DIR=$R bash "$HOOK" 2>&1; }
 joined() { tr '\n' '|' | sed 's/|$//'; }
 
-t "AC5 new file: the same check output as the edit hook"
-out=$(checks_of new | check_lines); eq "$out" "$(hook_on app/new.ts)"; reset_proj
-t "AC5 path with a space: the same output, the name kept whole"
-out=$(checks_of space | check_lines); eq "$out" "$(hook_on "app/sp ace.ts")"; has "$out" "LINT ./sp ace.ts"; reset_proj
+t "AC5 new file: lint and typecheck run; the edit hook runs the same and says nothing when they pass"
+eq "$(checks_of new | check_lines | joined)" "[hook] echo LINT ./new.ts (app)|[check] LINT ./new.ts|[hook] echo TYPECHECK-APP (app)|[check] TYPECHECK-APP"
+out=$(hook_on app/new.ts); eq "$?" 0; eq "$out" ""; reset_proj
+t "AC5 path with a space: the name kept whole"
+out=$(checks_of space | check_lines); has "$out" "LINT ./sp ace.ts"
+out=$(hook_on "app/sp ace.ts"); eq "$?" 0; eq "$out" ""; reset_proj
+t "AC5 a failing check: the edit hook gives the same check output"
+out=$(checks_of failing | check_lines); eq "$out" "$(hook_on fail/z.ts)"; has "$out" "[hook] false (fail)"; reset_proj
 t "AC5 deletion only: the whole-project typecheck still runs"
 eq "$(checks_of delete | check_lines | joined)" "[hook] echo TYPECHECK-APP (app)|[check] TYPECHECK-APP"; reset_proj
 t "AC5 .ts and .md: lint on the .ts only, typecheck once"
@@ -417,9 +425,10 @@ t "R3 a check failing silently: a FAILED line, the stat still shown, exit 3"
 out=$(checks_of failing 2>&1); eq "$?" 3
 has "$out" "[checks] FAILED (exit 1): false (fail)"; has "$out" "[checks] 1 of 1 checks failed"; has "$out" "fail/z.ts | 1"
 reset_proj
-t "R3 the edit hook still exits 0 and prints no summary when a check fails"
+t "R3 a failing check: the edit hook exits 2, on stderr only, with no summary"
 printf 'z\n' >fail/z.ts
-out=$(hook_on fail/z.ts); eq "$?" 0; eq "$out" "[hook] false (fail)"
+out=$(hook_on fail/z.ts); eq "$?" 2; eq "$out" "[hook] false (fail)"
+out=$(printf '{"tool_input":{"file_path":"%s/fail/z.ts"}}' "$R" | CLAUDE_PROJECT_DIR=$R bash "$HOOK" 2>/dev/null); eq "$out" ""
 reset_proj
 t "R6 a path through a symlinked folder is skipped and named, the others checked"
 out=$(env -u CLAUDE_PROJECT_DIR bash "$CHECK" --trust "$R" --patch "$F/through-link.patch" 2>&1)
@@ -435,7 +444,7 @@ mkdir -p .project/facts bin web/app/'(console)' shared
 printf '# prefix\tworkdir\tcommand\nweb/\tweb\t../bin/tsc --noEmit\nshared/\tweb\t../bin/tsc --noEmit\n' >.project/facts/checks.tsv
 printf '#!/usr/bin/env bash\nprintf "%%s" "$TSC_OUT"\nexit "${TSC_EXIT:-0}"\n' >bin/tsc; chmod +x bin/tsc
 printf 'x\n' >web/app/a.ts; printf 'x\n' >'web/app/(console)/page.tsx'; printf 'x\n' >shared/s.ts
-focus_on() { printf '{"tool_input":{"file_path":"%s/%s"}}' "$P" "$1" | CLAUDE_PROJECT_DIR=$P bash "$HOOK"; }
+focus_on() { printf '{"tool_input":{"file_path":"%s/%s"}}' "$P" "$1" | CLAUDE_PROJECT_DIR=$P bash "$HOOK" 2>&1; }
 MIXED="app/a.ts(1,1): error TS2322: bad a.
   continued a.
 app/(console)/page.tsx(2,2): error TS2304: bad page.
@@ -444,8 +453,15 @@ app/b.ts(3,3): error TS2304: bad b.
 ../shared/s.ts(4,4): error TS1005: bad shared.
 "
 
-t "F173 AC4 a clean typecheck prints one line"
-out=$(TSC_EXIT=0 TSC_OUT= focus_on web/app/a.ts); eq "$out" "[hook] ../bin/tsc --noEmit (web): no errors"
+t "F173 AC4 a clean typecheck is silent, and one line beside a check that fails"
+out=$(TSC_EXIT=0 TSC_OUT= focus_on web/app/a.ts); eq "$?" 0; eq "$out" ""
+cp .project/facts/checks.tsv "$TMP/focus.tsv"; printf 'web/\tweb\tfalse\n' >>.project/facts/checks.tsv
+out=$(TSC_EXIT=0 TSC_OUT= focus_on web/app/a.ts); eq "$?" 2
+eq "$out" "[hook] ../bin/tsc --noEmit (web): no errors"$'\n'"[hook] false (web)"
+t "a check whose tool is not installed is left out of the edit hook, as in a worktree"
+printf 'web/\tweb\tnpx no-such-linter {file}\n' >.project/facts/checks.tsv
+out=$(focus_on web/app/a.ts); eq "$?" 0; eq "$out" ""
+cp "$TMP/focus.tsv" .project/facts/checks.tsv
 t "F173 AC3 the edited file's errors in full, the others counted"
 out=$(TSC_EXIT=2 TSC_OUT=$MIXED focus_on web/app/a.ts)
 has "$out" "[check] app/a.ts(1,1): error TS2322: bad a."; has "$out" "[check]   continued a."
@@ -491,17 +507,17 @@ has "$out" "external a."; hasnt "$out" "other files"
 rm webx
 t "F173 a compound row with no spaces around the separator keeps its full output"
 printf '# prefix\tworkdir\tcommand\nweb/\tweb\techo FIRST;../bin/tsc --noEmit\n' >.project/facts/checks.tsv
-out=$(TSC_EXIT=0 TSC_OUT= focus_on web/app/a.ts)
-has "$out" "[check] FIRST"; hasnt "$out" "no errors"
+out=$(TSC_EXIT=2 TSC_OUT=$MIXED focus_on web/app/a.ts)
+has "$out" "[check] FIRST"; has "$out" "bad page"; hasnt "$out" "other files"
 printf '# prefix\tworkdir\tcommand\nweb/\tweb\t../bin/tsc --noEmit\nshared/\tweb\t../bin/tsc --noEmit\n' >.project/facts/checks.tsv
 t "F173 pretty output larger than a pipe buffer is still shown whole"
 out=$(TSC_EXIT=2 TSC_OUT="app/a.ts:1:1 - error TS2322: big first.
 $(printf 'padding line %s with some text to fill the pipe buffer\n' $(seq 1 1500))" focus_on web/app/a.ts)
 has "$out" "big first."; hasnt "$out" "last lines"
 t "F173 a compound row keeps its full output"
-printf '# prefix\tworkdir\tcommand\nweb/\tweb\t../bin/tsc --noEmit && echo LINT-RAN\n' >.project/facts/checks.tsv
-out=$(TSC_EXIT=0 TSC_OUT= focus_on web/app/a.ts)
-has "$out" "[check] LINT-RAN"; hasnt "$out" "no errors"
+printf '# prefix\tworkdir\tcommand\nweb/\tweb\techo LINT-RAN && ../bin/tsc --noEmit\n' >.project/facts/checks.tsv
+out=$(TSC_EXIT=2 TSC_OUT=$MIXED focus_on web/app/a.ts)
+has "$out" "[check] LINT-RAN"; has "$out" "bad page"; hasnt "$out" "other files"
 printf '# prefix\tworkdir\tcommand\nweb/\tweb\t../bin/tsc --noEmit\nshared/\tweb\t../bin/tsc --noEmit\n' >.project/facts/checks.tsv
 t "F173 pretty output from a tsconfig is shown whole, not cut to its last lines"
 out=$(TSC_EXIT=2 TSC_OUT="app/a.ts:1:1 - error TS2322: first pretty.
