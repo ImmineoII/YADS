@@ -118,7 +118,7 @@ Per feature: status, branch, commits, skills invoked (in order), test totals and
 - Read the whole spec and the code it touches before the first edit; plan the layers in dependency order and say the plan.
 - Work in small vertical steps that each compile and pass, committing per logical unit, so a failure is cheap to locate.
 - Keep the criterion ids in the unit and integration test names so the traceability matrix is mechanical, not reconstructed.
-- Prove a UI path the way a user would: when the dev app is already running, borrow the main checkout and explore it with the `playwright-cli` skill; never start the e2e stack yourself. With no running app, record the check as not done in `result.md` (with its manual steps). Journeys run and are verified only as Phase B says for the project's `e2e` capability.
+- Prove a UI path the way a user would: when the dev app is already running, borrow the main checkout and explore it with the `yads:playwright-cli` skill; never start the e2e stack yourself. With no running app, record the check as not done in `result.md` (with its manual steps). Journeys run and are verified only as Phase B says for the project's `e2e` capability.
 - Build independent features at the same time, also when they change the same file or both change a schema; use a later step for a dependency or a heavy overlap, and for nothing else.
 - Build the next step while the tests of the last one run, and join it only when they passed, so a mistake does not spread through the batch.
 - When the spec and the code disagree, stop and ask once with a recommendation.

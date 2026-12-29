@@ -25,7 +25,7 @@ Decide which part the task needs: **journeys** (most tasks) or **stack and confi
 2. **Read the target fully** and use Graphify’s `affected` tool to find potential callers, then verify the execution path.
 3. **Read one existing journey** to match the style, setup and helpers, and run the `coding-standards` skill (`args`: `e2e: <files you will touch>`, once per conversation) before writing.
 4. **Decide it earns its place.** A journey exists for a user-visible flow that lower levels cannot show; otherwise extend an existing journey or use a lower-level test.
-5. **Take the locators from the code, then check them in the browser**: locate the page and component with Graphify’s `query_graph` tool, read their source and pick role, label and visible-text locators; when the dev app is running, walk the flow there with the `playwright-cli` skill (*Driving the browser*) and confirm each locator with `generate-locator`. When it is not running, list in the report that the locators were not checked in a browser (CI proves them).
+5. **Take the locators from the code, then check them in the browser**: locate the page and component with Graphify’s `query_graph` tool, read their source and pick role, label and visible-text locators; when the dev app is running, walk the flow there with the `yads:playwright-cli` skill (*Driving the browser*) and confirm each locator with `generate-locator`. When it is not running, list in the report that the locators were not checked in a browser (CI proves them).
 6. **Write the journey** as the user would: arrange users and data through the UI or API, act through the UI, assert what the user sees and the effect elsewhere (the other app, the email inbox).
 7. **Make it independent**: unique users per run, no reliance on other journeys' data, only the deterministic seed as fixture.
 8. **Verify it without a stack**, run `get tooling.e2e-checks` (with the `--list --grep` form for the feature). Never start the stack or run a test, not even smoke; list each journey in `result.md` as "proved in CI" (`get tooling.e2e-ci-gate` says which pull request proves the smoke set and which the full set). Pre-flight: after a model, route or seed change, update the helpers first (grep the e2e tests for the old URLs, API paths and card text; helpers in `get tooling.e2e-support`), because that is what makes a first CI run fail late.
@@ -35,13 +35,13 @@ Decide which part the task needs: **journeys** (most tasks) or **stack and confi
 You cannot reproduce it locally, so work from the CI evidence.
 
 1. Read the failure in the CI log of the e2e job (the first error, the test name and the line) and, when it matters, the report artifacts (`get tooling.e2e-report-artifacts`); `ci-triage` returns the first real error without the log.
-2. Decide the cause from that: selector drift, a renamed label, an async load or transition, data leaking between runs, or the stack. Check the selector against the page source located with Graphify’s `query_graph` tool and, when the dev app is running, replay the failing step there with the `playwright-cli` skill (`snapshot`, `generate-locator`, `console`, `requests`).
+2. Decide the cause from that: selector drift, a renamed label, an async load or transition, data leaking between runs, or the stack. Check the selector against the page source located with Graphify’s `query_graph` tool and, when the dev app is running, replay the failing step there with the `yads:playwright-cli` skill (`snapshot`, `generate-locator`, `console`, `requests`).
 3. Fix the journey, check it with `get tooling.e2e-checks`, and let the next CI run prove it. One failure at a time.
 4. A purely technical fix (locator, assertion shape) leaves the spec alone. When the app behaves differently from the spec (it changed on purpose, or it regressed), do not loosen the assertion: report the criterion, the spec wording and what the app does, and mark the test `test.fixme` with that reason until the user decides. Never a sleep, a retry or `networkidle` as the fix.
 
 ### Driving the browser
 
-Load the `playwright-cli` skill with `Skill` and point it at the **dev app that is already running**: open the page, sign in with a seeded test account (`get seed`), walk the flow, `snapshot` each state and `generate-locator` for the elements the journey uses. This is exploration, not a test run: it never starts the dev or e2e stack and never calls `playwright test` (the commands in `get tooling.e2e-never-local` stay a person's). A person debugging a journey may also attach the skill to a paused test on a stack they started themselves (`get tooling.e2e-hand-stack`); skills and agents do not do that part.
+Load the `yads:playwright-cli` skill with `Skill` and point it at the **dev app that is already running**: open the page, sign in with a seeded test account (`get seed`), walk the flow, `snapshot` each state and `generate-locator` for the elements the journey uses. This is exploration, not a test run: it never starts the dev or e2e stack and never calls `playwright test` (the commands in `get tooling.e2e-never-local` stay a person's). A person debugging a journey may also attach the skill to a paused test on a stack they started themselves (`get tooling.e2e-hand-stack`); skills and agents do not do that part.
 
 Whatever the browser gives is raw material: rewrite it into the suite's helpers and fixtures with role, label and visible-text locators, and never commit an `aria-ref=` locator or a value that only held for that run.
 
@@ -70,7 +70,7 @@ These files run unattended on shared infrastructure, so a wrong edit costs more 
 
 ## Optional tools (MCP)
 
-The `playwright-cli` skill is the browser tool: on the running dev app to check locators and replay a failing step (*Driving the browser*), never on the e2e stack. Which tools exist and their fallbacks: `.claude/scripts/project-info.sh get "integrations#Optional tools"`; a missing tool is not a blocker.
+The `yads:playwright-cli` skill is the browser tool: on the running dev app to check locators and replay a failing step (*Driving the browser*), never on the e2e stack. Which tools exist and their fallbacks: `.claude/scripts/project-info.sh get "integrations#Optional tools"`; a missing tool is not a blocker.
 
 ## Good practices
 

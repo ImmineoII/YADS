@@ -57,3 +57,10 @@ does not export `CLAUDE_PROJECT_DIR` to its Bash tool; without it, the script ru
 variable names the repository. It prints a
 `[checks] FAILED (exit N)` line per failing check, then `git diff --stat` (new files included) to show the user,
 and exits 3 when a check failed.
+
+## Third-party content
+
+`skills/playwright-cli/` is an unmodified copy of the skill of
+[microsoft/playwright-cli](https://github.com/microsoft/playwright-cli) 0.1.27, Copyright (c) Microsoft Corporation, under
+the Apache License 2.0 (`skills/playwright-cli/LICENSE`). The CLI itself is not included: `/yads:project-init` offers to
+install it.

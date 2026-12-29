@@ -43,7 +43,7 @@ Maintain mode: the system change set (tokens, components, rules), the drift list
 
 ## Optional tools (MCP)
 
-Browser (the `playwright-cli` skill, load it with `Skill`; else `mcp__playwright__*`), review mode: render the built page in each state the design names and at each width (`resize`, `open --mobile`), screenshot it (`screenshot --filename=.playwright-cli/<page>-<state>-<width>.png`: an explicit `--filename` is relative to the current directory, so keep the git-ignored `.playwright-cli/` prefix) and compare it with the mockup; note the viewport used. Which servers exist and their fallbacks: `.claude/scripts/project-info.sh get "integrations#Optional tools"`; a missing server is not a blocker.
+Browser (the `yads:playwright-cli` skill, load it with `Skill`; else `mcp__playwright__*`), review mode: render the built page in each state the design names and at each width (`resize`, `open --mobile`), screenshot it (`screenshot --filename=.playwright-cli/<page>-<state>-<width>.png`: an explicit `--filename` is relative to the current directory, so keep the git-ignored `.playwright-cli/` prefix) and compare it with the mockup; note the viewport used. Which servers exist and their fallbacks: `.claude/scripts/project-info.sh get "integrations#Optional tools"`; a missing server is not a blocker.
 
 ## Good practices
 

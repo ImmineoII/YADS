@@ -5,7 +5,7 @@ have it built, tested, reviewed and delivered as a pull request, with the projec
 
 | Plugin | What it adds |
 |---|---|
-| `yads` | 26 skills, 11 agents, a guard on Bash commands (only in repositories set up with `/yads:project-init`) and an optional commit check |
+| `yads` | 27 skills, 11 agents, a guard on Bash commands (only in repositories set up with `/yads:project-init`) and an optional commit check |
 | `call-inspector` (optional) | A side pane with the skills, tools and agents the session used, and how full the context is |
 
 ## Install
@@ -82,4 +82,6 @@ changes them.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except the `playwright-cli` skill: it is a copy from
+[microsoft/playwright-cli](https://github.com/microsoft/playwright-cli), Copyright (c) Microsoft Corporation, under the
+[Apache License 2.0](plugins/yads/skills/playwright-cli/LICENSE).

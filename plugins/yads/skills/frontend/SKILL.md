@@ -76,7 +76,7 @@ Branch, commit, Graphify impact, test-command, `Docs impact:` and logging rules 
 
 ## Optional tools (MCP)
 
-Browser (the `playwright-cli` skill, load it with `Skill`; else `mcp__playwright__*`): after a UI change, open the running page, walk each state (loading, empty, error, populated) and check `console` and `requests`; check the mobile layout with `open --mobile` or `resize`, and dark mode with `set-color-scheme dark` when the page supports it. Screenshots go to the git-ignored `.playwright-cli/` and stay out of git; name them in the report for the design review. `mcp__chrome-devtools__*` for a performance trace. Which servers exist and their fallbacks: `.claude/scripts/project-info.sh get "integrations#Optional tools"`; a missing server is not a blocker.
+Browser (the `yads:playwright-cli` skill, load it with `Skill`; else `mcp__playwright__*`): after a UI change, open the running page, walk each state (loading, empty, error, populated) and check `console` and `requests`; check the mobile layout with `open --mobile` or `resize`, and dark mode with `set-color-scheme dark` when the page supports it. Screenshots go to the git-ignored `.playwright-cli/` and stay out of git; name them in the report for the design review. `mcp__chrome-devtools__*` for a performance trace. Which servers exist and their fallbacks: `.claude/scripts/project-info.sh get "integrations#Optional tools"`; a missing server is not a blocker.
 
 ## Good practices
 
