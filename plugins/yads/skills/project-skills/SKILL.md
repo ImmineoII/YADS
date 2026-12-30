@@ -29,7 +29,7 @@ All of these; otherwise go on without a word:
 - **It is worth a skill:** a substantial part of this work, or it will come back.
 - **The user has not declined it:** *Declined* in the index.
 
-A library whose documentation answers the question is not a gap: read the documentation. One rule of this project is a lesson (`learn`), not a skill.
+A library whose documentation answers the question is not a gap: read the documentation. One rule of this project is a lesson (`learn`), not a skill; many on one subject can become one, when `learn` proposes it.
 
 ## Ask
 
@@ -43,9 +43,15 @@ When the user cannot be asked (a subagent, a run with nobody there), install not
 
 ## Create one
 
-1. **Sources:** the official documentation (read it now, do not write from memory), the code that already does something like it, and the user for what only they know: at most four questions, each with a recommendation.
+1. **Sources:** the official documentation (read it now, do not write from memory), the code that already does something like it, the lessons whose keys `learn` passed, and the user for what only they know: at most four questions, each with a recommendation.
 2. **Write it** in a private temporary folder, `<name>/SKILL.md`: frontmatter `name` and `description` (what it is for, the words a user would say, what belongs to another skill), then the steps, the rules with their reasons, the mistakes to avoid, how to prove the result, and the version and date of the documentation it follows. At most about 1,500 tokens; details needed only sometimes go in its `reference/`. No secret, and nothing the facts or a YADS skill already say.
-3. Show it to the user, and on their yes, *Install*.
+3. **Check it:** `<script> check <folder>`. Settle every `look` line, the size one included: move what is needed only sometimes to `reference/`.
+4. **Try it**, before the user sees it, with one general subagent that knows nothing of this conversation (you do it yourself, and say so, when none can be started). It changes no file and gets two tasks:
+   - **Does it help?** One real task of this project that the skill is for, the work at hand when there is some, and the path of the draft to follow: it returns its plan, and every place where the draft was unclear, wrong or silent.
+   - **Is it found?** Only the names and descriptions of this skill and of the skills nearest to it, with five requests in a user's words, three that need it and two that belong to a neighbour, not saying which: it names the skill it would load for each.
+
+   Check the plan against the documentation, correct the draft and its `description`, and repeat once when something was wrong.
+5. Show it to the user with what the trial found and what is still open, and on their yes, *Install*.
 
 ## Look on the web
 
@@ -83,7 +89,7 @@ Read `reference/import.md` and follow it.
 
 ## Report
 
-The gap and the answer; for an installed skill its name, source, version, licence, what the examination found, the branch, and what it will be used for.
+The gap and the answer; for an installed skill its name, source, version, licence, what the examination or the trial found, the branch, and what it will be used for.
 
 ## Docs impact
 

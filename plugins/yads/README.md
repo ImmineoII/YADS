@@ -45,7 +45,8 @@ change before they write code. A mistake that comes back is counted, and a check
 - `/yads:learn list` shows what the project has learned, and what waits for your answer.
 - `/yads:learn consolidate` removes and merges what is out of date in the lessons, the memory and the facts.
 
-The lessons are in `.project/memory/lessons.md`. They stay in the project: nothing is sent anywhere.
+A rule is read before the work; a fix for an error is kept by topic in `.project/memory/troubleshooting/` and looked up when
+the error appears. The rules are in `.project/memory/lessons.md`. Both stay in the project: nothing is sent anywhere.
 
 ## Skills of the project
 

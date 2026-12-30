@@ -11,7 +11,7 @@ This skill checks and keeps the contract; `backend` and `frontend` implement it.
 
 **Task / input:** $ARGUMENTS
 
-Before anything else, read the project facts: `.claude/scripts/project-info.sh get "release#API contract check"` (the paths that carry the contract and the checks) and `get "layers#Backend,Frontend"` (how types are shared or mirrored per layer).
+Before anything else, read the project facts: `.claude/scripts/project-info.sh get "release#API contract check"` (the paths that carry the contract and the checks) and `get "layers#Backend,Frontend"` (how types are shared or mirrored per layer), and the project's lessons (`"${YADS_PLUGIN_ROOT:-.claude}/scripts/lessons.sh" for api-contract`; layer-skill contract, *Finding and changing code*).
 
 ## Process
 

@@ -90,6 +90,14 @@ p install "$TMP/clean" clean; eq "$RC" 1; has "$OUT" "--replace"
 mkdir .claude/skills/mine; p install --replace "$TMP/clean" mine; eq "$RC" 1; ok test -d .claude/skills/mine; no test -e .project/skills/mine
 p install "$TMP/clean" ../x; eq "$RC" 2; p install "$TMP/clean" 'A b'; eq "$RC" 2
 
+t "a long SKILL.md is named, not refused"
+p check "$TMP/clean"; hasnt "$OUT" tokens
+cp -R "$TMP/clean" "$TMP/long"; printf '%8000s\n' x >>"$TMP/long/SKILL.md"
+p check "$TMP/long"; eq "$RC" 0; has "$OUT" "tokens, more than 1500"
+
+t "the skills that write tests, seeds and updates look for project skills"
+for f in unit-test integration-test seed-data dependency-update; do ok grep -q '.project/skills/README.md' "$HERE/../plugins/yads/skills/$f/SKILL.md"; done
+
 t "replace takes the new files and drops the old ones"
 skill clean 'NEW\n'; touch .project/skills/clean/old; p install --replace "$TMP/clean" clean; eq "$RC" 0
 no test -e .project/skills/clean/old; ok grep -q NEW .project/skills/clean/SKILL.md

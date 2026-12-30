@@ -13,7 +13,7 @@ First, `.claude/scripts/project-info.sh capability ci`: with `none`, do nothing 
 
 This skill does not fix things itself: it **finds out what failed, classifies it, and uses the skill that owns that kind of problem**, then proves that the pipeline is green again.
 
-Read (once per conversation, then reuse) `.claude/scripts/project-info.sh get "layer-skill-contract#Lean sessions,Worktrees,Which skill owns"`, `.claude/scripts/project-info.sh get git-flow` (branches, merge), `get "layers#Layers and commands,Rules for running"` (running checks), `get "tooling#CI failure"` (job classification table) and the CI README named in `get integrations.ci-docs` (job names, stages, what each job runs) first.
+Read (once per conversation, then reuse) `.claude/scripts/project-info.sh get "layer-skill-contract#Lean sessions,Worktrees,Which skill owns"`, `.claude/scripts/project-info.sh get git-flow` (branches, merge), `get "layers#Layers and commands,Rules for running"` (running checks), `get "tooling#CI failure"` (job classification table) and the CI README named in `get integrations.ci-docs` (job names, stages, what each job runs) first, and the project's lessons (`"${YADS_PLUGIN_ROOT:-.claude}/scripts/lessons.sh" for ci-fix`; layer-skill contract, *Finding and changing code*).
 
 ## 1. Find the failure
 

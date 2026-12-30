@@ -14,7 +14,7 @@ disable-model-invocation: true
 
 Promotion is manual and never part of `/yads:implements`. This skill does two things in order: **A. review** (the gate) and **B. prepare** (documentation, versions and the paperwork); the user merges, tags and deploys. Per-feature branches already got diff-scoped reviews through `pr-manager`, before their PR opened (code plus applicable security, privacy and contract checks). Phase A is the one full pass over everything about to reach the protected branch, where drift between features that each looked fine on their own shows up. It runs on the range `origin/<protected>...origin/<integration>`, before the promotion PR exists or while it is open, and Claude does all of it.
 
-Read `.claude/scripts/project-info.sh get git-flow` and `get release` first.
+Read `.claude/scripts/project-info.sh get git-flow`, `get release` and the project's lessons (`"${YADS_PLUGIN_ROOT:-.claude}/scripts/lessons.sh" for release`; layer-skill contract, *Finding and changing code*) first.
 
 ## Phase A — Review
 

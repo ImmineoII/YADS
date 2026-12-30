@@ -14,6 +14,7 @@ set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MAX_FILES=200 MAX_KB=2048
+MAX_TOKENS=1500   # of SKILL.md, read whole each time the skill is used; a token is about 4 bytes
 
 usage() { sed -n '2,/^set -uo/{/^set -uo/d;s/^# \{0,1\}//;p;}' "${BASH_SOURCE[0]}"; }
 refuse() { echo "project-skills: refused: $1" >&2; exit 1; }
@@ -85,6 +86,8 @@ check() {
     if LC_ALL=C grep -qaE -e "$hidden" "$DIR/$f"; then no "$f has invisible characters that can hide text"; fi
     look_at "$f"
   done < <(find "$DIR" -type f | LC_ALL=C sort)
+  count="$(($(wc -c <"$DIR/SKILL.md") / 4))"
+  [[ $count -le $MAX_TOKENS ]] || printf 'look\tSKILL.md\tabout %s tokens, more than %s: details needed only sometimes belong in reference/\n' "$count" "$MAX_TOKENS"
   for f in hooks allowed-tools; do
     if frontmatter "$DIR/SKILL.md" | grep -E "^[\"']?$f[\"']?[[:space:]]*:" >/dev/null; then
       printf 'look\tSKILL.md\tits frontmatter sets %s: it runs commands or gives itself permissions\n' "$f"

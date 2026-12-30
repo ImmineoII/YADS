@@ -11,7 +11,7 @@ argument-hint: "<route, query or service to test>"
 
 First, `.claude/scripts/project-info.sh capability integration-tests`: with `off`, do nothing and reply in one line: `integration-test is off (integration-tests: off). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` If the command is unknown (an older script), go on as usual and say once to run `/yads:project-init`.
 
-Then read the project facts: `.claude/scripts/project-info.sh get "layers#Layers and commands,Tests"` (commands and the shared and integration *Tests* sections) and decide which layer the target belongs to.
+Then read the project facts: `.claude/scripts/project-info.sh get "layers#Layers and commands,Tests"` (commands and the shared and integration *Tests* sections) and the project's lessons (`"${YADS_PLUGIN_ROOT:-.claude}/scripts/lessons.sh" for integration-test`; layer-skill contract, *Finding and changing code*) and, when `.project/skills/README.md` exists, the project skills whose *Use it for* covers this work (same section), and decide which layer the target belongs to.
 
 ## Process
 

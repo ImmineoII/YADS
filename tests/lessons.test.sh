@@ -66,8 +66,64 @@ t "the pitfalls of an older setup are still named"
 printf '# Gotchas\n' >.project/memory/gotchas.md; l for db; hasnt "$OUT" gotchas.md
 printf -- '- **Old pitfall.**\n' >>.project/memory/gotchas.md; l for db; has "$OUT" ".project/memory/gotchas.md"; rm .project/memory/gotchas.md
 
+t "a long lesson is named, and still read"
+long=$(printf 'word %.0s' $(seq 41))
+printf '| too-long | e2e | %s | here | 1 | 2026-12-01 |\n' "$long" >>$F
+l check; eq "$RC $OUT" "0 over 40 words: too-long (41)"; l for e2e; has "$OUT" "word word"; cp "$TMP/good" $F
+
+t "a rule that a project skill holds is in force"
+printf '| in-skill | e2e | Verify the signature. | skill: pay | 1 | 2026-12-01 |\n' >>$F
+l check; eq "$RC$OUT" 0; l for e2e; has "$OUT" "Verify the signature. (skill: pay)"; cp "$TMP/good" $F
+
+t "fixes: one line per topic of the area, the text only on find"
+X=.project/memory/troubleshooting; mkdir $X
+cat >$X/postgres.md <<'FIX'
+---
+name: postgres
+description: Migrations that fail, restores.
+areas: db, docker
+---
+
+## `P3009`: the container keeps restarting
+
+Cause: a failed migration in C:\new. Fix:
+
+```bash
+## not a heading
+up --reset-db
+```
+
+## Restore stops
+
+Empty the folder.
+FIX
+l for db; has "$OUT" "- $X/postgres.md: Migrations that fail, restores."; hasnt "$OUT" P3009; has "$OUT" NULLS
+l for frontend; hasnt "$OUT" postgres.md
+l check; eq "$RC$OUT" 0; l list; has "$OUT" "troubleshooting/postgres.md [db, docker] 2:"
+l find p3009; eq "$RC" 0; has "$OUT" "keeps restarting  ($X/postgres.md)"; has "$OUT" "## not a heading"; has "$OUT" "reset-db"; hasnt "$OUT" "Restore stops"
+l find 'c:\new' MIGRATION; has "$OUT" P3009
+l find p3009 folder; eq "$OUT" "Nothing known about it."
+l find nulls; has "$OUT" "- null-order: Sort with NULLS LAST"; hasnt "$OUT" "##"
+l find rule; hasnt "$OUT" "Refused rule"; hasnt "$OUT" "Old tool rule"
+for i in 1 2 3 4 5 6; do printf '\n## Many %s\n\nsecret body\n' $i; done >>$X/postgres.md
+l find many; has "$OUT" "- Many 6"; hasnt "$OUT" "secret body"
+
+t "a file of fixes that no task would be shown is reported"
+printf -- '---\nname: x\ndescription: >-\n  folded\nareas: db\n---\n## A\n' >$X/x.md
+l check; eq "$RC" 1; has "$OUT" "troubleshooting/x.md: its frontmatter"; l for db; has "$ERR" "troubleshooting/x.md is not shown"; hasnt "$OUT" "x.md"
+rm -r $X
+
 t "wrong arguments"
+l find; eq "$RC" 2; l find ' '; eq "$RC" 2
 l; eq "$RC" 2; l for; eq "$RC" 2; l list x; eq "$RC" 2; l --help; eq "$RC" 0
+
+t "every area that learn names reads its lessons"
+areas=$(grep -o 'Only these read their lessons: [^;]*' "$PLUGIN/skills/learn/SKILL.md" | grep -oE '`[a-z0-9-]+`' | tr -d '`')
+eq "$(wc -l <<<"$areas" | tr -d ' ')" 19
+for a in $areas; do
+  f="$PLUGIN/skills/$a/SKILL.md"; [ -f "$f" ] || f="$PLUGIN/agents/$a.md"
+  if grep -qE 'scripts/lessons\.sh" for|lessons\.sh for|Finding and changing,' "$f"; then PASS=$((PASS + 1)); else fail "$a does not read its lessons"; fi
+done
 
 t "the skills that write code are told to read them"
 has "$(sed -n '/^## Finding and changing code/,/^## /p' "$PLUGIN/contract/layer-skill-contract.md")" 'scripts/lessons.sh" for'

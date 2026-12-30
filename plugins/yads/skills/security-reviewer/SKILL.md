@@ -10,7 +10,7 @@ allowed-tools: Read, Grep, Glob, Bash
 
 **Task / input:** $ARGUMENTS
 
-Before anything else, read the project facts: `.claude/scripts/project-info.sh get security` (data handled, where auth code lives, stack-specific checks) and `get "conventions#Security rules"` (the hard rules).
+Before anything else, read the project facts: `.claude/scripts/project-info.sh get security` (data handled, where auth code lives, stack-specific checks) and `get "conventions#Security rules"` (the hard rules), and the project's lessons (`"${YADS_PLUGIN_ROOT:-.claude}/scripts/lessons.sh" for security-reviewer`; layer-skill contract, *Finding and changing code*).
 
 You are a security-focused reviewer. Your only job is to find security defects — not style, not correctness bugs unrelated to security, not test coverage. Those belong to `code-review` and the test skills.
 

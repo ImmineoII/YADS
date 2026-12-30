@@ -20,6 +20,7 @@ A question like "what did we do about X, and why?" is answered from `history.md`
 | `history.md` | **Newest-first table of everything completed**, one row per piece of work. | `log` |
 | `decisions.md` | Standing architecture/process decisions with their reason. | `decision` |
 | `lessons.md` | What went wrong here and the rule or check that prevents it. | `/yads:learn` |
+| `troubleshooting/<topic>.md` | Known fixes by symptom, opened only when it appears (`lessons.sh find`). Created with the first one. | `/yads:learn` |
 | `pending.md` | Actions that could not be done for a technical reason (docs tool unreachable, tool or credential missing, runner down) and must be retried. A list of *blocked chores*, not a backlog of features. | `pending` |
 | `../features/done/` | Finished features: `.project/features/done/<id>-<slug>/` (spec, `result.md` with its follow-ups), moved there by `/yads:implements`. No per-session write-ups. | `/yads:implements` |
 | `../README.md` | Index of `.project/` (memory, facts, features). One line per area. | when areas are added |

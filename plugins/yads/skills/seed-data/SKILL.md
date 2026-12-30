@@ -13,7 +13,7 @@ Date-relative data (recent versus old) stays deterministic. Importing real data 
 
 First, `.claude/scripts/project-info.sh capability seed`: with `off`, do nothing and reply in one line: `seed-data is off (seed: off). To enable it, set it in .project/facts/capabilities.md and run /yads:project-init.` If the command is unknown (an older script), go on as usual and say once to run `/yads:project-init`.
 
-Then read the project facts: `.claude/scripts/project-info.sh get seed` (entry point, dataset, guards, what e2e relies on) and `get "layers#Database"` for the schema rules.
+Then read the project facts: `.claude/scripts/project-info.sh get seed` (entry point, dataset, guards, what e2e relies on) and `get "layers#Database"` for the schema rules, and the project's lessons (`"${YADS_PLUGIN_ROOT:-.claude}/scripts/lessons.sh" for seed-data`; layer-skill contract, *Finding and changing code*) and, when `.project/skills/README.md` exists, the project skills whose *Use it for* covers this work (same section).
 
 ## Process
 

@@ -11,7 +11,7 @@ A new library is weighed first (size, licence, maintenance, overlap with what is
 
 **Task / input:** $ARGUMENTS
 
-Before anything else, read the project facts: `.claude/scripts/project-info.sh get "tooling#Dependencies,Shared tool rules"` (files, checks, audit policy), `get git-flow` (branches) and `get "layers#Layers and commands"` (commands per workspace). Before switching branches or editing, check that the main checkout is not borrowed (layer-skill contract, *Worktrees and the main checkout*).
+Before anything else, read the project facts: `.claude/scripts/project-info.sh get "tooling#Dependencies,Shared tool rules"` (files, checks, audit policy), `get git-flow` (branches) and `get "layers#Layers and commands"` (commands per workspace), and the project's lessons (`"${YADS_PLUGIN_ROOT:-.claude}/scripts/lessons.sh" for dependency-update`; layer-skill contract, *Finding and changing code*) and, when `.project/skills/README.md` exists, the project skills whose *Use it for* covers this work (same section). Before switching branches or editing, check that the main checkout is not borrowed (layer-skill contract, *Worktrees and the main checkout*).
 
 ## Process
 
