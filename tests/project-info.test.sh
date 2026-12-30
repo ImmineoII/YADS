@@ -309,5 +309,11 @@ init=$(cat "$PLUGIN/skills/project-init/SKILL.md")
 has "$init" "**Commit check**"; has "$init" 'git config core.hooksPath .githooks'; has "$init" 'Never replace a `pre-commit` or a `core.hooksPath`'
 has "$(cat "$PLUGIN/skills/project-init/reference/facts-catalog.md")" "A row with \`fresh\` must write its \`when\`"
 
+t "the number of tests follows from the feature, not from its criteria"
+C=$(sed -n '/^## Running tests/,/^## /p' "$PLUGIN/contract/layer-skill-contract.md")
+has "$C" "**The right tests.**"; has "$C" "One test can prove several criteria"
+for f in backend frontend unit-test integration-test e2e implements; do has "$(cat "$PLUGIN/skills/$f/SKILL.md")" "**The right tests**"; done
+eq "$(grep -rliE 'criteri(on|a) maps to at least one test|(one test|at least one) per acceptance criterion the|criterion has a test' "$PLUGIN/skills" "$PLUGIN/agents" "$PLUGIN/contract")" ""
+
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

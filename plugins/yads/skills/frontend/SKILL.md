@@ -38,7 +38,7 @@ You implement UI code against a finalized API contract. If a UX/UI spec exists f
 2. Add or update translation keys for any new copy when the layer is localized — never hardcode user-facing strings.
 3. Wire server state and client state as `layers.md` prescribes.
 4. Verify: typecheck and lint (commands in `layers.md`), the tests of the files you changed (run the **scoped** command of the layer from `layers.md` (*Rules for running checks*) through the `test-runner` agent (`scope: files`) on the files you changed and their tests, never the full suite (`implements` Phase B decides when that runs)), and drive the golden path and edge cases in the running dev server (use the `run` skill) — type-checking is not a substitute for this. In a worktree, commit and borrow the main checkout first (layer-skill contract, *Worktrees and the main checkout*): the running dev site then shows the feature, and it is put back after step 5. With no running site, or when it cannot be borrowed, record the check as manual steps.
-5. **Capture evidence for UI changes:** screenshots of each state in the approved board (default, empty, error) at mobile and desktop width, saved in the main checkout's git-ignored `.playwright-cli/` folder, with an absolute `--filename` (`<main checkout>/.playwright-cli/<name>.png`): a relative path in a worktree is deleted with the worktree (never committed: images do not belong in git). The report lists each state checked at each width, one line each, and the paths so the user can attach them to the PR if they want; the PR description carries the checklist. Write component tests next to the components for each acceptance criterion, with the criterion id in the test name; with `unit-tests: off` (`project-info.sh capability unit-tests`) write none and report the criterion as manual (contract, *Disabled test level*).
+5. **Capture evidence for UI changes:** screenshots of each state in the approved board (default, empty, error) at mobile and desktop width, saved in the main checkout's git-ignored `.playwright-cli/` folder, with an absolute `--filename` (`<main checkout>/.playwright-cli/<name>.png`): a relative path in a worktree is deleted with the worktree (never committed: images do not belong in git). The report lists each state checked at each width, one line each, and the paths so the user can attach them to the PR if they want; the PR description carries the checklist. Write next to the components the tests their behaviour needs, not one per acceptance criterion (contract, *Running tests, lint and typecheck*, **The right tests**); with `unit-tests: off` (`project-info.sh capability unit-tests`) write none and report the criteria they would prove as manual (contract, *Disabled test level*).
 
 **Commits:** read → change → verify → commit, one per logical unit, `type(scope): short description`.
 
@@ -48,7 +48,7 @@ You implement UI code against a finalized API contract. If a UX/UI spec exists f
 - [ ] Lint passes with no new warnings
 - [ ] Type checker passes
 - [ ] Verified in the running dev server, not just by the type-checker; states checked at mobile and desktop width (screenshots in `.playwright-cli/`, not committed)
-- [ ] Each acceptance criterion has a test, reported as `AC<n> → <test file>::<test name>`
+- [ ] The behaviour that matters is tested, and each acceptance criterion is reported with its proof: `AC<n> → <test file>::<test name>`, a screenshot, or another
 - [ ] No hardcoded user-facing strings
 - [ ] The `coding-standards` checklists pass for the files changed
 

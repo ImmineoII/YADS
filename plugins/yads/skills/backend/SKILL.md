@@ -32,7 +32,7 @@ You implement the API layer (shared types, route handlers, auth wiring) with the
 
 1. **Shared types** — add or update shared request/response types first (where the layer has them, see `layers.md`). Frontend and backend depend on these; doing them last causes cascading compile errors.
 2. **Route handlers** — implement them in the layer's routes directory. All handlers are async. Auth checks belong in the auth middleware or scope hook — never inline in a route handler.
-3. **Write the route's tests with the route** (location and conventions: `layers.md` and the `integration-test` skill): one test per acceptance criterion the route serves, tagged with its criterion id in the test name (see *Traceability*). With `integration-tests: off` (`.claude/scripts/project-info.sh capability integration-tests`) write no integration test and report that criterion as manual (contract, *Disabled test level*); unit tests stay if `unit-tests` is `on`. Verify with typecheck and lint of the layer and the tests of the files you changed: run the **scoped** command of the layer from `layers.md` (*Rules for running checks*) through the `test-runner` agent (`scope: files`) on the files you changed and their tests, never the full suite (`implements` Phase B decides when that runs), before reporting done.
+3. **Write the route's tests with the route** (location and conventions: `layers.md` and the `integration-test` skill): the tests its behaviour and risk need, not one per acceptance criterion (contract, *Running tests, lint and typecheck*, **The right tests**). With `integration-tests: off` (`.claude/scripts/project-info.sh capability integration-tests`) write no integration test and report the criteria they would prove as manual (contract, *Disabled test level*); unit tests stay if `unit-tests` is `on`. Verify with typecheck and lint of the layer and the tests of the files you changed: run the **scoped** command of the layer from `layers.md` (*Rules for running checks*) through the `test-runner` agent (`scope: files`) on the files you changed and their tests, never the full suite (`implements` Phase B decides when that runs), before reporting done.
 
 **Commits:** read → change → verify → commit, one per logical unit, `type(scope): short description`.
 
@@ -49,7 +49,7 @@ Report: files changed, the finalized request/response shapes (so the `frontend` 
 
 ## Traceability
 
-Report, per acceptance criterion the layer serves: `AC<n> → <test file>::<test name>`, or `AC<n> → manual: <steps>` when its test level is off. `/yads:implements` assembles these into the feature's traceability matrix.
+Report, per acceptance criterion the layer serves: `AC<n> → <test file>::<test name>` (one test can serve several), its other proof when a test would show nothing useful, or `AC<n> → manual: <steps>` when its test level is off. `/yads:implements` assembles these into the feature's traceability matrix.
 
 ## Docs impact
 

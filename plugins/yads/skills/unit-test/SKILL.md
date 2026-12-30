@@ -15,17 +15,17 @@ Then read the project facts: `.claude/scripts/project-info.sh get "layers#Layers
 
 ## Process
 
-1. **Read the spec first** when one is given: each acceptance criterion maps to at least one test.
+1. **Read the spec first** when one is given, then decide which tests the feature needs as the layer-skill contract says (`project-info.sh get "layer-skill-contract#Running tests"`, **The right tests**; once per conversation): not one per criterion.
 2. **Read the target fully** and use Graphify’s `affected` tool to find potential callers, then verify the execution path; `graphify affected <file>` suggests related tests; check their coverage before adding new ones.
 3. **Read one existing test in the same area** to match the style, setup and helpers; use Graphify’s `query_graph` tool to find a similar function if none exists locally. Then run the `coding-standards` skill (`args`: `unit-test: <files you will touch>`, once per conversation) before writing.
-4. **List the behaviours**: inputs and outputs, branches, invariants, error cases and the boundary values (empty, one, many, maximum, wrong type).
+4. **List the behaviours**: inputs and outputs, branches, invariants, error cases and the boundary values (empty, one, many, maximum, wrong type). Test those where a mistake is likely or costly, not every combination.
 5. **Write the tests** next to the source file: one behaviour per test, arranged as setup, action, assertion, with explicit expected values.
 6. **For components**, render with realistic props and assert what the user sees and what a click or key press does (text, roles, callbacks), not internals.
 
 ## Reporting
 
-- Name each test after the behaviour and condition, and tag it with its criterion id (`AC3: returns 409 when ...`).
-- After writing, run the **scoped** command of the layer from `layers.md` (*Rules for running checks*) through the `test-runner` agent (`scope: files`) on the files you changed and their tests, never the full suite (`implements` Phase B decides when that runs), and read the output; report `AC<n> → <file>::<test name>` lines and a table `AC | test | status`, the number of tests added, and any criterion that could not be covered and why (an uncovered criterion is a finding, not a silent gap).
+- Name each test after the behaviour and condition, with the ids of the criteria it proves, if any (`AC3, AC5: returns 409 when ...`).
+- After writing, run the **scoped** command of the layer from `layers.md` (*Rules for running checks*) through the `test-runner` agent (`scope: files`) on the files you changed and their tests, never the full suite (`implements` Phase B decides when that runs), and read the output; report `AC<n> → <file>::<test name>` lines, or the other proof of a criterion, a table `AC | proof | status`, the number of tests added, and any criterion that nothing proves and why (that is a finding, not a silent gap).
 
 ## Good practices
 

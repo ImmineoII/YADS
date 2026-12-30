@@ -21,7 +21,7 @@ Decide which part the task needs: **journeys** (most tasks) or **stack and confi
 
 ## Journeys
 
-1. **Read the spec first** when one is given: each acceptance criterion maps to at least one test.
+1. **Read the spec first** when one is given. One journey usually proves several criteria; how many the feature needs: contract, *Running tests, lint and typecheck*, **The right tests**.
 2. **Read the target fully** and use Graphify’s `affected` tool to find potential callers, then verify the execution path.
 3. **Read one existing journey** to match the style, setup and helpers, and run the `coding-standards` skill (`args`: `e2e: <files you will touch>`, once per conversation) before writing.
 4. **Decide it earns its place.** A journey exists for a user-visible flow that lower levels cannot show; otherwise extend an existing journey or use a lower-level test.
@@ -60,7 +60,7 @@ These files run unattended on shared infrastructure, so a wrong edit costs more 
 ## Reporting
 
 - Name each test `<Area> › <aim>`: the file's `test.describe` is the product area (one of the areas listed in the e2e README), the test title says the behaviour and its condition, without the area or a criterion id. Tag every test, smoke and full, with the features it proves, `test('<aim>', { tag: '@F<id>' }, …)`, chosen by the *Tagging rule* in the e2e README (*Test names and tags*); the naming check in `e2e-checks` must pass.
-- After writing, verify the journeys of the feature without a stack (step 8) and report `AC<n> → <file>::<Area> › <aim>` lines, written by naming each test (the `--list --grep` form of `e2e-checks` lists a feature's tests) and a table `AC | test | status`, where the status is "proved in CI" (never "pass": nothing ran), the number of tests added, and any criterion that could not be covered and why (an uncovered criterion is a finding, not a silent gap).
+- After writing, verify the journeys of the feature without a stack (step 8) and report `AC<n> → <file>::<Area> › <aim>` lines, written by naming each test (the `--list --grep` form of `e2e-checks` lists a feature's tests) and a table `AC | proof | status`, where the status of a journey is "proved in CI" (never "pass": nothing ran), the number of tests added, and any criterion that nothing proves and why (that is a finding, not a silent gap).
 - For a stack change: the result of the checks that need no stack, and that the stack is proved by the CI run.
 
 ## Done when (stack change)
