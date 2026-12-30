@@ -17,9 +17,9 @@ Read at each subagent spawn by the `call-inspector` plugin, when it is installed
 | mod-author              | sonnet  | medium  |
 | privacy-review          | sonnet  | medium  |
 | security-reviewer       | sonnet  | medium  |
-| test-runner             | haiku   | low     |
+| test-runner             | haiku   | medium  |
 | tooling                 | sonnet  | medium  |
 | general-purpose         | default | default |
-| Explore                 | haiku   | low     |
+| Explore                 | haiku   | medium  |
 | Plan                    | default | default |
-| claude-code-guide       | haiku   | low     |
+| claude-code-guide       | haiku   | medium  |
