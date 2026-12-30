@@ -94,6 +94,8 @@ Before detailing any screen, map the full flow:
 
 Present this as a numbered flow before proceeding to screen details. Skip this step for a small, single-screen visual tweak — go straight to the spec.
 
+**Visual direction (major changes only).** Before the spec, read `reference/visual-direction.md` and follow it: how much of the look is open, and how to choose it with the optional `frontend-design` skill. A minor change skips it.
+
 ### 3. Write the spec
 
 Keep this short — enough to implement from, not a design document. For each screen or component:
