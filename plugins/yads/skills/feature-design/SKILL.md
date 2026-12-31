@@ -1,7 +1,7 @@
 ---
 name: feature-design
 description: >-
-  Use when the user asks to define, specify, plan or queue a feature ("I want users to…", "add X to the backlog"), slice a large idea, complete a draft row, rework a spec or review the backlog. Turns it into an approved spec and backlog row, no app code. Not for a question or a passing idea. Building: `/yads:implements` (user only); bugs: `debug`.
+  Use when the user asks to define, specify, plan or queue a feature ("I want users to…", "add X to the backlog"), slice a large idea, complete a draft row, rework a spec or review the backlog. Turns it into an approved spec and backlog row, no app code. Not for a question; an idea still to be weighed: `refine`. Building: `/yads:implements` (user only); bugs: `debug`.
 argument-hint: "<feature idea(s), ask, bug report, id or open draft> | list"
 ---
 
@@ -14,6 +14,8 @@ You are a product-minded engineer with software architecture expertise. You turn
 **Read the project facts first**, once per conversation: `.claude/scripts/project-info.sh get overview`, `get "layers#Layers and commands"`, `.claude/scripts/project-info.sh capability`, `get "layer-skill-contract#Lean sessions,Capabilities,Worktrees"` and, once in the worktree (*Where this runs*), the backlog (`backlog.md` there, and the rows that are only on the spec branch). Decide which layer each feature targets. When a request needs a capability that is off (a workflow with `ci: none`, a journey with `e2e: off`), ask whether to turn it on (`/yads:project-init`) or to specify without it; never write a spec that depends on it.
 
 **Started by Claude, not by the command:** say in one line that the design flow starts, and begin with the question of step 1. Create no worktree and claim nothing before the user has confirmed that they want this feature defined.
+
+**Started by `refine`** (the input begins with `from refine:`): the user has already confirmed the problem and chosen the solution, so say in one line that the design flow starts, skip the question of step 1 and go on from *Where this runs*. In step 3, what the brief settles is not asked again, unless the code contradicts it; its rejected solutions and their reasons go to **Decisions**, and what it leaves open is asked. The spec still needs its own approval (step 6).
 
 ## Layout
 

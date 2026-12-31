@@ -5,7 +5,7 @@ have it built, tested, reviewed and delivered as a pull request, with the projec
 
 | Plugin | What it adds |
 |---|---|
-| `yads` | 29 skills, 11 agents, a guard on Bash commands and checks after edits (only in repositories set up with `/yads:project-init`), and an optional commit check |
+| `yads` | 30 skills, 11 agents, a guard on Bash commands and checks after edits (only in repositories set up with `/yads:project-init`), and an optional commit check |
 | `call-inspector` (optional) | A side pane with the skills, tools and agents the session used, and how full the context is |
 
 ## Install
@@ -53,6 +53,7 @@ to see what is missing.
 
 | You want to | Type |
 |---|---|
+| Weigh an idea or a problem before deciding | `/yads:refine could users share an invoice with a link?` |
 | Define a feature | `/yads:feature-design users can export their invoices` |
 | Build approved features | `/yads:implements F1`, or no id to see what can be built next |
 | Fix a bug | `/yads:debug the total is wrong after a refund` |
@@ -63,7 +64,7 @@ to see what is missing.
 | Make sure a mistake does not return | `/yads:learn never edit an applied migration`; `/yads:learn list` shows them all |
 | Find out what was done, and why | `/yads:memory what did we do about login?` |
 
-A feature usually goes like this:
+A feature usually goes like this (not sure yet that you want it? Start with `/yads:refine <idea>`: it checks whether it is feasible, compares solutions, and goes on to step 1 with the one you approve):
 
 1. `/yads:feature-design <idea>`: answer its questions and approve the spec. Several can run at once, one terminal each; every spec is reviewed against the backlog before it is queued.
 2. `/yads:implements <id>`: it builds, tests and reviews the feature, then opens the pull request.
