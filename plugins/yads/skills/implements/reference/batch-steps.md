@@ -16,7 +16,7 @@ Everything here is reading: write nothing, not even the claim, until the plan is
    - It depends on an unfinished feature that is **not selected and has no open PR**: not built. The report names the missing feature and gives the `/yads:implements` command that includes it when it is `todo`, or its state otherwise.
    - It depends on a feature that is not selected and **has an open PR**: when that PR's branch is the run base (`SKILL.md`, *The run base*), the dependency counts as finished. Otherwise it is built in step 1 on that PR's branch and delivered alone after the batch (`batch-branch.md`, *What joins*). When it also depends on a feature of this batch, no branch holds both: not built in this run.
    - It depends on a feature that is not built, or that is delivered alone: not built in this run either, with that reason.
-   - **A circle** in the dependencies stops the run: name its ids, write nothing, and point to `/yads:feature-design`.
+   - **A circle** in the dependencies stops the run: name its ids, write nothing, and point to `/yads:feature`.
 
    The features that are left form one batch, whatever their number. One feature left is a run of one feature.
 2. **What each one changes.** From the spec's Architecture section: the files and modules it names, the schema changes (which database, which tables and enums), whether it changes shared infrastructure (CI, environment, bring-up). When a spec names an area and not its files, look the files up (Graphify's `query_graph` tool, or a search).

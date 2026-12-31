@@ -25,7 +25,7 @@ You are a frontend designer with strong knowledge of this project's design syste
 - **Minor** (copy or translation changes shown on a screen, a spacing, colour or size tweak with existing tokens, an existing component reused or moved, a label or slot moved within a layout, a bug fix that changes what is drawn): the **update path**. Make the change in the affected design-system component or token and on every board that shows it (edit in place, same procedure as step 5), run the consumer sweep, publish, and record it (`kind: minor`). There is no approval question: tell the user in one line what changed in which artifact. If the change turns out to alter the layout or flow, treat it as major.
 - **No visible change** (pure logic, API, data, tooling): not in scope; say "no UI change" and stop.
 
-`/yads:feature-design`, `/yads:implements` and `frontend` all apply this test and share the answer through the design record. When unsure whether a change is major, ask the user.
+`/yads:feature`, `/yads:implements` and `frontend` all apply this test and share the answer through the design record. When unsure whether a change is major, ask the user.
 
 ## Two artifacts, two jobs
 
@@ -56,7 +56,7 @@ Every run of this skill leaves one record, `uxui.md` in the feature folder, or `
 - drift left: boards or code not yet in step, with reason (or none)
 ```
 
-then the spec of step 3 (for a minor change, two or three lines of what changed). `/yads:feature-design`, `/yads:implements` and `frontend` check this header first; an `approved` or `updated` record whose `covers` includes the change and whose artifacts already show it means **no new design run**. Update the same record in place when the design changes (new date, extended `covers`) instead of creating a second one.
+then the spec of step 3 (for a minor change, two or three lines of what changed). `/yads:feature`, `/yads:implements` and `frontend` check this header first; an `approved` or `updated` record whose `covers` includes the change and whose artifacts already show it means **no new design run**. Update the same record in place when the design changes (new date, extended `covers`) instead of creating a second one.
 
 ## Reuse before you design
 

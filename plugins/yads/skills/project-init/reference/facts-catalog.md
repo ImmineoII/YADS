@@ -28,7 +28,7 @@ Contents: capabilities · overview · layers · checks.tsv · checkout.tsv · gi
 
 ## overview.md
 
-- **Read by:** almost every orchestrator (`implements`, `feature-design`, `release`, `docs`, `backend`).
+- **Read by:** almost every orchestrator (`implements`, `feature`, `release`, `docs`, `backend`).
 - **Keys:** `name`, `purpose` (one or two sentences: what the product is and for whom), `default-branch`, `work-notes-dir: .project/work`, `backlog: .project/features/backlog.md`, `backlog-done: .project/features/backlog-done.md`, `feature-specs-dir: .project/features/active`, `feature-archive-dir: .project/features/done`.
 - **Sections:** `## Repository layout` (top-level folders, one line each: what lives there), optionally `## Cross-app rule` (how apps may depend on each other).
 - **Ask:** name and purpose (prefill from the README). **Detect:** the layout from `project-info.sh detect`.
@@ -64,8 +64,8 @@ Contents: capabilities · overview · layers · checks.tsv · checkout.tsv · gi
 
 ## git-flow.md
 
-- **Read by:** every skill that commits, `pr-manager`, `implements`, `release`, `debug`, `feature-design`.
-- **Keys:** `protected-branch`, `integration-branch` (the same branch with `branching: trunk`, different with `two-branch`), `ci-gate-check` (the exact name of the required check, only with `ci: github-actions`), `merge-method` (`rebase`, `squash` or `merge`), `branch-feature` (`feat/<id>-<slug>`), `branch-fix`, `branch-chore`, `branch-spec` (where `/yads:feature-design` commits approved specs; its drafts are on local branches named `<branch-spec>-draft-<name>`), `branch-batch` (optional: the temporary branch that joins the features of one `/yads:implements` run, `<ids>` = their ids joined by `-`; `feat/batch-<ids>` when missing), `branch-run` (optional: the local branch that gathers the groups of one `/yads:implements` run before its single PR, `<id>` = the lowest feature id; `feat/run-<id>` when missing), `commit-format`.
+- **Read by:** every skill that commits, `pr-manager`, `implements`, `release`, `debug`, `feature`.
+- **Keys:** `protected-branch`, `integration-branch` (the same branch with `branching: trunk`, different with `two-branch`), `ci-gate-check` (the exact name of the required check, only with `ci: github-actions`), `merge-method` (`rebase`, `squash` or `merge`), `branch-feature` (`feat/<id>-<slug>`), `branch-fix`, `branch-chore`, `branch-spec` (where `/yads:feature` commits approved specs; its drafts are on local branches named `<branch-spec>-draft-<name>`), `branch-batch` (optional: the temporary branch that joins the features of one `/yads:implements` run, `<ids>` = their ids joined by `-`; `feat/batch-<ids>` when missing), `branch-run` (optional: the local branch that gathers the groups of one `/yads:implements` run before its single PR, `<id>` = the lowest feature id; `feat/run-<id>` when missing), `commit-format`.
 - **Sections:** `## Policy` (what skills may push and merge, the spec branch, spec and memory riding on the work's own PR, the urgent-fix path), `## Permissions the local settings need` (the `allow` and `deny` entries for `.claude/settings.local.json`: pushes to the working branches, the test commands, denying pushes to the protected branch, which on a trunk project is the trunk, and reads of `.env` files).
 - **Ask:** the branch names for the `branching` chosen, merge method, branch patterns (offer the defaults above), the gate check name with `ci: github-actions` (detect it from the workflow's aggregate job if there is one).
 

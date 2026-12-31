@@ -1,11 +1,11 @@
 ---
-name: feature-design
+name: feature
 description: >-
   Use when the user asks to define, specify, plan or queue a feature ("I want users to…", "add X to the backlog"), slice a large idea, complete a draft row, rework a spec or review the backlog. Turns it into an approved spec and backlog row, no app code. Not for a question; an idea still to be weighed: `refine`. Building: `/yads:implements` (user only); bugs: `debug`.
 argument-hint: "<feature idea(s), ask, bug report, id or open draft> | list"
 ---
 
-# Feature define
+# Feature
 
 **Task / input:** $ARGUMENTS
 
@@ -35,7 +35,7 @@ Several design sessions can run at the same time, one per terminal. Each works o
 4. **Go there** with `cd` to its absolute path, never `EnterWorktree` (contract, *Work in the worktree*).
    - Before the first edit and each commit, check that `git -C <absolute worktree path> branch --show-current` prints the draft branch; when it does not, stop and say so. That says nothing about the folder the session is in, so `git add` and `git commit` get the same `-C <absolute worktree path>`, and files are edited by absolute path under the worktree.
    - Change only the feature folders of this draft. Commit them (`docs(memory): draft <name>`) after the design gate, after the spec is written and before stopping, so an interrupted session loses nothing.
-5. **Leave it when the flow ends:** `cd` back to the main checkout (its absolute path), never `ExitWorktree`. After step 7 the draft is gone. When the user stops before that, commit it, keep it, and say how to go on: `/yads:feature-design <name>`.
+5. **Leave it when the flow ends:** `cd` back to the main checkout (its absolute path), never `ExitWorktree`. After step 7 the draft is gone. When the user stops before that, commit it, keep it, and say how to go on: `/yads:feature <name>`.
 
 **Other sessions.** Never touch another session's worktree or draft branch, beyond reading its spec, and never run a git command that changes the main checkout.
 
@@ -45,7 +45,7 @@ Several design sessions can run at the same time, one per terminal. Each works o
 
 ## `list` (or no input)
 
-After a `git fetch`, print the index table of `origin/<integration>` plus the rows that are only on the spec branch (`git show <ref>:.project/features/backlog.md` for both; leave out a row whose id is in the `backlog-done.md` of `origin/<integration>`). Below it, the open drafts (*Where this runs*, point 2): name, title of the spec when there is one, last commit, uncommitted files, and the command that goes on with it, `/yads:feature-design <name>`. Nothing else: no claim and no worktree.
+After a `git fetch`, print the index table of `origin/<integration>` plus the rows that are only on the spec branch (`git show <ref>:.project/features/backlog.md` for both; leave out a row whose id is in the `backlog-done.md` of `origin/<integration>`). Below it, the open drafts (*Where this runs*, point 2): name, title of the spec when there is one, last commit, uncommitted files, and the command that goes on with it, `/yads:feature <name>`. Nothing else: no claim and no worktree.
 
 **Dropping a draft** is the user's choice, for a draft they name: show its files and what is not committed, and ask. Then `git worktree remove` it (`--force` only when the user has seen the uncommitted files and said yes) and `git branch -D` its branch.
 

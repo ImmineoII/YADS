@@ -1,6 +1,6 @@
 # Register an approved spec
 
-Read by `feature-design` steps 6 and 7. It holds the review of a spec against the backlog, and the way a draft branch reaches the spec branch. `<spec branch>` is `project-info.sh get git-flow.branch-spec`, `<draft branch>` is `<spec branch>-draft-<name>` (`SKILL.md`, *Where this runs*).
+Read by `feature` steps 6 and 7. It holds the review of a spec against the backlog, and the way a draft branch reaches the spec branch. `<spec branch>` is `project-info.sh get git-flow.branch-spec`, `<draft branch>` is `<spec branch>-draft-<name>` (`SKILL.md`, *Where this runs*).
 
 ## Backlog review
 

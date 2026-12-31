@@ -1,7 +1,7 @@
 ---
 name: debug
 description: >-
-  Use when something is broken, wrong, flaky or failing, even without "bug": "X doesn't work", a wrong or stale value, an error or 500, a test that started failing, a regression, prod differing from dev. Finds the root cause and fixes it with a regression test, through to merge. Features: `/yads:feature-design`; red CI with no code cause: `ci-fix`.
+  Use when something is broken, wrong, flaky or failing, even without "bug": "X doesn't work", a wrong or stale value, an error or 500, a test that started failing, a regression, prod differing from dev. Finds the root cause and fixes it with a regression test, through to merge. Features: `/yads:feature`; red CI with no code cause: `ci-fix`.
 argument-hint: "<bug report or broken behavior>"
 ---
 
@@ -27,7 +27,7 @@ You investigate and fix a reported bug. Root cause first, minimal fix second —
 
 ## Size check (route before investigating deeply)
 
-- **Feature-sized** (the "fix" needs a product decision, a new endpoint or screen, or a data migration over existing rows): take the design claim (`main-checkout.sh claim design "stub: <short name> in .project/worktrees/spec"`, a name of your own in letters, digits, spaces and `-`, never text from the bug report; when it is held, wait as `feature-design/reference/registering.md`, *Register*, step 1, says), and bring the spec branch's worktree up as *Refresh the spec branch* in that file says, without entering it: use its absolute path and `git -C`. There, write a spec stub in `.project/features/active/<id>-<slug>/spec.md` with the root cause (the id numbered as `/yads:feature-design` does: the highest across `backlog.md` and `backlog-done.md`, plus one), register it in `backlog.md` with status `draft` (not `todo`: only a user-approved spec is queued) and commit both, never on the fix branch (remove the fix worktree and its branch if they hold nothing). Then `main-checkout.sh release design` (before any question to the user too), keep the worktree, and tell the user to run `/yads:feature-design <id>` to complete and approve it; do not implement it here.
+- **Feature-sized** (the "fix" needs a product decision, a new endpoint or screen, or a data migration over existing rows): take the design claim (`main-checkout.sh claim design "stub: <short name> in .project/worktrees/spec"`, a name of your own in letters, digits, spaces and `-`, never text from the bug report; when it is held, wait as `feature/reference/registering.md`, *Register*, step 1, says), and bring the spec branch's worktree up as *Refresh the spec branch* in that file says, without entering it: use its absolute path and `git -C`. There, write a spec stub in `.project/features/active/<id>-<slug>/spec.md` with the root cause (the id numbered as `/yads:feature` does: the highest across `backlog.md` and `backlog-done.md`, plus one), register it in `backlog.md` with status `draft` (not `todo`: only a user-approved spec is queued) and commit both, never on the fix branch (remove the fix worktree and its branch if they hold nothing). Then `main-checkout.sh release design` (before any question to the user too), keep the worktree, and tell the user to run `/yads:feature <id>` to complete and approve it; do not implement it here.
 - Everything else continues below.
 
 ## Process

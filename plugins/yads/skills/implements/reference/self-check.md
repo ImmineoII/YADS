@@ -1,6 +1,6 @@
 # Self-check of a feature
 
-Read by `implements` when the layers of a feature are built and before its tests are completed (Phase A), by the build subagent of a batch for its own feature, and by `feature-design` while the acceptance criteria are written. The questions come from what the reviews of this setup found most often: cases nobody had thought of, so no test covered them and every check was green.
+Read by `implements` when the layers of a feature are built and before its tests are completed (Phase A), by the build subagent of a batch for its own feature, and by `feature` while the acceptance criteria are written. The questions come from what the reviews of this setup found most often: cases nobody had thought of, so no test covered them and every check was green.
 
 ## The questions
 

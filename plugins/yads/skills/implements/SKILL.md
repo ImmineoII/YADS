@@ -1,7 +1,7 @@
 ---
 name: implements
 description: >-
-  Builds, tests, documents, reviews and merges approved backlog features by following each spec, one PR per run. Invoked as `/yads:implements` for "build F12", "do the next feature", what can run next, or resuming a blocked feature. Defining features: `/yads:feature-design`; bugs: `/yads:debug`.
+  Builds, tests, documents, reviews and merges approved backlog features by following each spec, one PR per run. Invoked as `/yads:implements` for "build F12", "do the next feature", what can run next, or resuming a blocked feature. Defining features: `/yads:feature`; bugs: `/yads:debug`.
 argument-hint: "[all|<id>...] (empty = suggest groupings)"
 disable-model-invocation: true
 ---
@@ -57,11 +57,11 @@ This skill only **builds** features, following each `.project/features/active/<i
   - Check that the folder is git-ignored (`reference/batch-steps.md`, *Build a step*). Then `cd` there, never `EnterWorktree`, and confirm the branch before the first edit, test or commit.
 - **The run base** is the fetched `origin/<integration>`, unless an earlier run has pushed its branch and waits for CI. Look for it (`ci: github-actions`): `gh pr list --base <integration> --state open --json number,headRefName,headRefOid,isCrossRepository`. A PR whose branch has the name pattern of a feature, a batch or a run (`git-flow.md`) → read `reference/two-runs.md`, *Which base*, before planning. Any other PR is somebody else's code and never the base: it would run on this machine without a review.
 - **It exists already** (an earlier run stopped): use a clean worktree again; when only the branch exists, `git worktree add .project/worktrees/<id>-<slug> <feature branch>`, without `-b`; a worktree with uncommitted changes is a question, with the files listed. Go on from the first step not done.
-- **The spec travels with the feature.** `/yads:feature-design` leaves an approved spec on the spec branch, with no PR of its own.
+- **The spec travels with the feature.** `/yads:feature` leaves an approved spec on the spec branch, with no PR of its own.
   - Its folder or row is waiting there when `git log --oneline --cherry-pick --right-only origin/<integration>...<spec branch> -- .project/features/active/<id>-<slug>` prints a commit. A folder that only differs, with no such commit, is an old copy: leave it alone.
   - When the folder is on both and the integration branch changed it too since the two parted (the same command with `--left-only` prints a commit), say what differs and ask which one to build.
   - Otherwise bring it as the first commit of the feature branch, `docs(memory): define F<n> <slug>`: `git checkout <spec branch> -- .project/features/active/<id>-<slug>`, its row in `backlog.md`, and the decisions or lessons its commits there added (`git log -p origin/<integration>..<spec branch> -- .project/memory`). Take nothing of another feature.
-  - Change nothing on the spec branch: `/yads:feature-design` drops what was delivered.
+  - Change nothing on the spec branch: `/yads:feature` drops what was delivered.
   - An open draft for this id (`git for-each-ref 'refs/heads/<spec branch>-draft-<id in lower case>-*'` prints a branch) means that its spec is being reworked: ask.
 
 Spec, backlog, archive, `result.md` and memory changes ride on the PR that delivers the feature, never on a separate branch.
@@ -152,5 +152,5 @@ Per feature: status, branch, commits, skills invoked (in order), test totals and
 - Read the whole spec and the code it touches before the first edit.
 - Work in small vertical steps that each compile and pass, so a failure is cheap to locate.
 - Prove a UI path the way a user would: when the dev app is already running, borrow the main checkout and explore it with the `yads:playwright-cli` skill; never start the e2e stack yourself. With no running app, record the check as not done in `result.md`, with its manual steps.
-- If a spec needs to change, stop and point to `/yads:feature-design`; never reshape the feature while building it.
+- If a spec needs to change, stop and point to `/yads:feature`; never reshape the feature while building it.
 - Write `result.md` and the documentation line from the diff, not from recollection.

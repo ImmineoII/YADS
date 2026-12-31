@@ -269,7 +269,7 @@ e2e agents/test-runner.md
 EOF
 
 t "AC11 the orchestrators and the build agents read the capabilities"
-for file in skills/implements/SKILL.md skills/feature-design/SKILL.md skills/pr-manager/SKILL.md skills/debug/SKILL.md agents/fullstack.md agents/tooling.md; do
+for file in skills/implements/SKILL.md skills/feature/SKILL.md skills/pr-manager/SKILL.md skills/debug/SKILL.md agents/fullstack.md agents/tooling.md; do
   has "$(cat "$PLUGIN/$file")" "project-info.sh capability"
 done
 

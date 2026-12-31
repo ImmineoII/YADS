@@ -41,7 +41,7 @@ The first place that fits. Ask first when somebody needs it: *before* the work, 
 
 | The lesson | Where | Write it with |
 |---|---|---|
-| A machine can catch it: a lint rule, a type, a test, a script | `check: <rule or test>` | the skill that owns the file; more than a small change is a feature: keep the row `here` and suggest `/yads:feature-design` |
+| A machine can catch it: a lint rule, a type, a test, a script | `check: <rule or test>` | the skill that owns the file; more than a small change is a feature: keep the row `here` and suggest `/yads:feature` |
 | How code is written in this repository | `standards: <heading>` | `.project/facts/coding-standards.md` |
 | A command, path or fact of one layer or tool | `facts: <file#heading>` | the fact file that owns it, under the heading its skill reads |
 | How the work is done: branches, tests, reviews, documentation | `contract: <heading>` | `.project/facts/project-contract.md`, under a heading of the contract (`project-info.sh sections layer-skill-contract`) |

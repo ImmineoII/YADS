@@ -54,7 +54,7 @@ to see what is missing.
 | You want to | Type |
 |---|---|
 | Weigh an idea or a problem before deciding | `/yads:refine could users share an invoice with a link?` |
-| Define a feature | `/yads:feature-design users can export their invoices` |
+| Define a feature | `/yads:feature users can export their invoices` |
 | Build approved features | `/yads:implements F1`, or no id to see what can be built next |
 | Fix a bug | `/yads:debug the total is wrong after a refund` |
 | Review and deliver a branch | `/yads:pr-manager` |
@@ -66,7 +66,7 @@ to see what is missing.
 
 A feature usually goes like this (not sure yet that you want it? Start with `/yads:refine <idea>`: it checks whether it is feasible, compares solutions, and goes on to step 1 with the one you approve):
 
-1. `/yads:feature-design <idea>`: answer its questions and approve the spec. Several can run at once, one terminal each; every spec is reviewed against the backlog before it is queued.
+1. `/yads:feature <idea>`: answer its questions and approve the spec. Several can run at once, one terminal each; every spec is reviewed against the backlog before it is queued.
 2. `/yads:implements <id>`: it builds, tests and reviews the feature, then opens the pull request.
 3. `/yads:release`: it checks what is going out and writes the notes. You merge and deploy.
 

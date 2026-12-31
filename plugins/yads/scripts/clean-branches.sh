@@ -59,7 +59,7 @@ is_reserved() {
   case "$1" in
     "$INTEGRATION") echo "it is the integration branch" ;;
     "$PROTECTED") echo "it is the protected branch" ;;
-    "$SPEC"|"$SPEC"-draft-*) [[ -n "$SPEC" ]] && echo "only /yads:feature-design removes it" ;;
+    "$SPEC"|"$SPEC"-draft-*) [[ -n "$SPEC" ]] && echo "only /yads:feature removes it" ;;
     *) return 1 ;;
   esac
 }

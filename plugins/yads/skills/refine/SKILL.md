@@ -1,7 +1,7 @@
 ---
 name: refine
 description: >-
-  Use when the user brings a problem, an unwanted behaviour or a raw idea for the project and wants it thought through before deciding: "is it possible to…", "would it make sense to…", "what if we…", "how could we solve…", pros and cons, "refine this idea". Checks feasibility in the code, compares solutions, recommends one and, once approved, starts `feature-design`. Already decided, or a spec to rework: `feature-design`; broken: `debug`.
+  Use when the user brings a problem, an unwanted behaviour or a raw idea for the project and wants it thought through before deciding: "is it possible to…", "would it make sense to…", "what if we…", "how could we solve…", pros and cons, "refine this idea". Checks feasibility in the code, compares solutions, recommends one and, once approved, starts `feature`. Already decided, or a spec to rework: `feature`; broken: `debug`.
 argument-hint: "<problem, behaviour or idea>"
 ---
 
@@ -9,7 +9,7 @@ argument-hint: "<problem, behaviour or idea>"
 
 **Task / input:** $ARGUMENTS
 
-You help the user decide **whether** something is worth doing and **which way**; `feature-design` then settles the details. An honest "not worth it" is as good a result as a feature: never argue for an idea because the user brought it.
+You help the user decide **whether** something is worth doing and **which way**; `feature` then settles the details. An honest "not worth it" is as good a result as a feature: never argue for an idea because the user brought it.
 
 **Read-only until the user approves a solution:** no file, branch, worktree, claim or backlog row. The analysis lives in the conversation.
 
@@ -37,15 +37,15 @@ When the product can already do it, say how and stop there, unless the user want
 
 ## 3. Ask the specialists
 
-Each part of the product has a skill that knows its rules, limits and usual mistakes: judge with those, not from general knowledge. Sketch the possible solutions in a line each, then find the owner of every part they touch in the table of `feature-design/reference/architecture-consult.md` (*Consult*) and in `get "layer-skill-contract#Which skill owns"`.
+Each part of the product has a skill that knows its rules, limits and usual mistakes: judge with those, not from general knowledge. Sketch the possible solutions in a line each, then find the owner of every part they touch in the table of `feature/reference/architecture-consult.md` (*Consult*) and in `get "layer-skill-contract#Which skill owns"`.
 
 - **Read, never run.** Open the `SKILL.md` of each owner with `Read` (its `Pre-work`, `Scope` or `Process`, `Rules`, `Avoid`) and the facts it names for that part. Running it would start the work. No subagents.
-- **Only what can change the verdict or the choice.** An owner whose rules would be the same for every solution is left to `feature-design`.
+- **Only what can change the verdict or the choice.** An owner whose rules would be the same for every solution is left to `feature`.
 - **Take from each** what it says about this idea: what it forbids or requires first, what makes the change costly or hard to undo, what already exists to reuse. Carry it into the verdict and the pros, cons and size of the solutions, naming the skill it came from.
 - **Easy to forget:** `security-reviewer` for access, sessions, uploads or a public endpoint; `privacy-review` for personal data; `uxui` (*When this skill is required*) for a visible change, because a major one needs an approved design; `dependency-update` for a new library; the root-cause steps of `debug` when it is not clear why the product behaves as it does.
 - **The project's own skills:** those in `.project/skills/README.md`, when it exists, whose *Use it for* covers a part.
 - **An owner that is off** (`capability`) is not consulted: the missing capability is a condition of the verdict.
-- **No skill covers a specialist part** (contract, *No skill covers it*): judge it from the official documentation and name the gap as a condition. `feature-design` runs `project-skills` for it once a solution is approved.
+- **No skill covers a specialist part** (contract, *No skill covers it*): judge it from the official documentation and name the gap as a condition. `feature` runs `project-skills` for it once a solution is approved.
 
 ## 4. Judge the feasibility
 
@@ -68,7 +68,7 @@ Then **recommend one**, or doing nothing, with the reason that decides it and wh
 
 ## 6. Report and ask
 
-Show in the conversation, short enough to read in two minutes: **Problem**, **Today**, **Feasibility**, **Solutions** (a table when there are several), **Recommendation**, **Still open** (only what could change the choice), and one line with the skills consulted (only those whose file you read). Leave spec details, such as acceptance criteria, routes and columns, to `feature-design`.
+Show in the conversation, short enough to read in two minutes: **Problem**, **Today**, **Feasibility**, **Solutions** (a table when there are several), **Recommendation**, **Still open** (only what could change the choice), and one line with the skills consulted (only those whose file you read). Leave spec details, such as acceptance criteria, routes and columns, to `feature`.
 
 Then ask with `AskUserQuestion`: each solution, the recommended one first, and not doing it. Each option says in itself what it means and costs. When the user objects or adds a fact, go back to the step it changes and show only what is different.
 
@@ -76,7 +76,7 @@ Only a clear choice is an approval. "Interesting" or a new question is not.
 
 ## 7. After the choice
 
-- **A solution was approved:** run the `feature-design` skill with `from refine:` and this brief as `args`: the problem, who has it and what success looks like; the approved solution and its scope; the solutions rejected, each with its reason; the facts found, with their sources; the skills consulted and what each one requires; the gaps no skill covers; conditions, risks and what is still open. For an L solution, propose the separate features, the most valuable small one first. The approval covers the direction only: the spec is approved in `feature-design`, and only the user starts `/yads:implements`.
+- **A solution was approved:** run the `feature` skill with `from refine:` and this brief as `args`: the problem, who has it and what success looks like; the approved solution and its scope; the solutions rejected, each with its reason; the facts found, with their sources; the skills consulted and what each one requires; the gaps no skill covers; conditions, risks and what is still open. For an L solution, propose the separate features, the most valuable small one first. The approval covers the direction only: the spec is approved in `feature`, and only the user starts `/yads:implements`.
 - **It needs no feature:** when it is a small change in one layer with nothing left to specify, offer to make it now through its owning skill (`get "layer-skill-contract#Which skill owns"`), or as a feature when the user prefers the backlog.
 - **Not doing it:** say in one line why. When the reason will still count the next time someone has the idea, suggest `/yads:memory decision <what was rejected and why>`.
 - **Not now:** nothing was saved, so say it, and give the brief in a few lines to start from later.
@@ -85,7 +85,7 @@ Only a clear choice is an approval. "Interesting" or a new question is not.
 
 - A verdict without having read the code it is about, or the skill that owns it.
 - Generic pros and cons ("more maintainable", "adds complexity") that would fit any project.
-- An interview: more than a few questions means that it is time for `feature-design`, or that the problem is not clear yet.
+- An interview: more than a few questions means that it is time for `feature`, or that the problem is not clear yet.
 
 ## Docs impact
 

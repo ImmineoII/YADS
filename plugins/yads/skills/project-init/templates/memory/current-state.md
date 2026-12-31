@@ -9,7 +9,7 @@ metadata:
 
 ## Delivery
 
-- Nothing released yet. The first feature comes from `/yads:feature-design`.
+- Nothing released yet. The first feature comes from `/yads:feature`.
 
 ## Open risks
 

@@ -1,6 +1,6 @@
 # Spec template
 
-Read by `feature-design` step 5. Create `spec.md` in the feature folder of the draft. A new feature has no id yet: write `F?`, which registering replaces (`registering.md`):
+Read by `feature` step 5. Create `spec.md` in the feature folder of the draft. A new feature has no id yet: write `F?`, which registering replaces (`registering.md`):
 
 ```markdown
 # F1 — Title

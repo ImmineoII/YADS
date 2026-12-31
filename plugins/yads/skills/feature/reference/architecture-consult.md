@@ -1,6 +1,6 @@
 # Architecture analysis: design gate and consulting the owning skills
 
-Read by `feature-design` step 4, after the codebase has been read.
+Read by `feature` step 4, after the codebase has been read.
 
 ## Design gate
 
@@ -25,6 +25,6 @@ Read by `feature-design` step 4, after the codebase has been read.
   | An upgrade, audit finding or lockfile change | `dependency-update` | Out of scope, Migration & rollback, Verification |
   | Personal data or logging | `privacy-review` (read its checklist, run it after the draft when PII is added) | Security, Observability |
 
-  A row whose skill is off for this project (`project-info.sh capability`) is not consulted: the need goes back to the user as a question (`feature-design`, opening paragraph).
+  A row whose skill is off for this project (`project-info.sh capability`) is not consulted: the need goes back to the user as a question (`feature`, opening paragraph).
 
   The routing table "Which skill owns a finding" in `project-info.sh get "layer-skill-contract#Which skill owns"` is the source for who owns what; when a row is missing there, do not guess: `project-skills` asks the user (`gap: <what is missing>`). A feature that crosses layers lists them in dependency order (`db` → `backend` → `frontend`, tooling independent), which is the order `/yads:implements` builds them.
