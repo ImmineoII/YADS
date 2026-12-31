@@ -118,7 +118,7 @@ Tests are written **with each layer** in Phase A: the layer skills report how ea
 
 ## Phase D — PR & review
 
-No branch is pushed before this point: `pr-manager` makes the first push. Run the `pr-manager` skill with:
+No branch is pushed before this point: `pr-manager` makes the first push. Start no review yourself, `code-review` or agent: `pr-manager` decides which ones run, and at what effort. Run the `pr-manager` skill with:
 - the branch and its absolute worktree folder, and the name of its borrows (`<ids>`);
 - the full runs still owed (Phase B) and the records still to write (Phase C, at its step 2);
 - the run base, when it is not `origin/<integration>`;

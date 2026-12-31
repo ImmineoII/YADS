@@ -315,5 +315,14 @@ has "$C" "**The right tests.**"; has "$C" "One test can prove several criteria"
 for f in backend frontend unit-test integration-test e2e implements; do has "$(cat "$PLUGIN/skills/$f/SKILL.md")" "**The right tests**"; done
 eq "$(grep -rliE 'criteri(on|a) maps to at least one test|(one test|at least one) per acceptance criterion the|criterion has a test' "$PLUGIN/skills" "$PLUGIN/agents" "$PLUGIN/contract")" ""
 
+t "a review runs once: fixes and documentation get no code-review"
+rounds=$(cat "$PLUGIN/skills/pr-manager/reference/review-rounds.md")
+has "$rounds" '**Never run `code-review` for it**'
+has "$rounds" '**A documentation branch** gets no `code-review`'
+has "$(cat "$PLUGIN/skills/pr-manager/SKILL.md")" 'never with a second `code-review`'
+has "$(cat "$PLUGIN/contract/layer-skill-contract.md")" 'never with another `code-review`'
+has "$(cat "$PLUGIN/skills/implements/SKILL.md")" "Start no review yourself"
+has "$(cat "$PLUGIN/skills/implements/reference/run-branch.md")" "Start no reviewer yourself"
+
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

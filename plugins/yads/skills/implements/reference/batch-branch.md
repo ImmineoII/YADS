@@ -158,7 +158,7 @@ Let the build subagents that are running finish and commit in their own worktree
 
 `pr-manager` handles the batch branch as **one branch**, whatever the number of steps: one review, one push, one PR, one gate, one rebase merge. The merge queue is not used.
 
-- **Order.** Phase B's `result.md` files are committed before the review. The `done` statuses, archive moves and history rows come after it (`pr-manager` step 2), so a feature left out at the review was never written up as done. Write `reviewed` in the record as soon as the review ends, and again after the re-check, which runs beside CI.
+- **Order.** Phase B's `result.md` files are committed before the review. The `done` statuses, archive moves and history rows come after it (`pr-manager` step 2), so a feature left out at the review was never written up as done. Write `reviewed` in the record as soon as the review ends, and again after the re-check, which runs beside CI and is never a `code-review` run.
 - **Results are per feature:** each delivered feature has its own `result.md`, history row, archive move and backlog move, all committed before the push.
 - **PR title:** `<type>(<scope>): <summary> (F<a>, F<b>, …)`. The type is `feat` when any feature is a `feat`; otherwise the strongest one among them (`fix`, `perf` or `refactor` before the others).
 - **PR description:** first one line per feature of the batch with its step and its state (delivered, left out or not built, with the reason); then one short section per delivered feature (what it does, what is left to check by hand, the link to its `result.md`); then one shared `## Review`.
