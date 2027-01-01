@@ -10,7 +10,7 @@ Read at each subagent spawn by the `call-inspector` plugin, when it is installed
 | ----------------------- | ------- | ------- |
 | ci-triage               | haiku   | medium  |
 | contract-reviewer       | sonnet  | medium  |
-| docs-writer             | sonnet  | medium  |
+| docs-writer             | haiku   | medium  |
 | e2e-test-writer         | sonnet  | medium  |
 | fullstack               | sonnet  | default |
 | integration-test-writer | sonnet  | medium  |

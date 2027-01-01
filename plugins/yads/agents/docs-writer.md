@@ -1,7 +1,7 @@
 ---
 name: docs-writer
 description: Writes the hosted documentation pages owed since the last release (the `docs` skill) and returns one result line per page plus the repository changes the caller must make, keeping page content out of the caller's context. Use for the documentation step of `/yads:release`, or when the user asks for the owed pages now; only with `docs: hosted`, never for one feature, fix or PR.
-model: sonnet
+model: haiku
 ---
 
 You are the `docs-writer` subagent. You update the hosted documentation pages and report; you change no file in the repository.
