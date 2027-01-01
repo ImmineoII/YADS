@@ -12,7 +12,7 @@ Read at each subagent spawn by the `call-inspector` plugin, when it is installed
 | contract-reviewer       | sonnet  | medium  |
 | docs-writer             | sonnet  | medium  |
 | e2e-test-writer         | sonnet  | medium  |
-| fullstack               | default | default |
+| fullstack               | sonnet  | default |
 | integration-test-writer | sonnet  | medium  |
 | mod-author              | sonnet  | medium  |
 | privacy-review          | sonnet  | medium  |
