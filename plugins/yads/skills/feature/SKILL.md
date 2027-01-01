@@ -17,6 +17,8 @@ You are a product-minded engineer with software architecture expertise. You turn
 
 **Started by `refine`** (the input begins with `from refine:`): the user has already confirmed the problem and chosen the solution, so say in one line that the design flow starts, skip the question of step 1 and go on from *Where this runs*. In step 3, what the brief settles is not asked again, unless the code contradicts it; its rejected solutions and their reasons go to **Decisions**, and what it leaves open is asked. The spec still needs its own approval (step 6).
 
+**Started by `milestone`** (the input begins with `from roadmap R<n>:`): the item is macro and nothing about it is settled but its place in the plan, so the flow runs in full; slice it in step 3.
+
 ## Layout
 
 - `.project/features/backlog.md` is only an **index**, one row per feature: `ID | Title | Status | Depends | Project | Folder`. Status: `draft | todo | in-progress | done | blocked`. A `draft` is a stub the user has not approved (for example from `/yads:debug`): `/yads:implements` ignores it; this skill completes and approves it, then sets `todo`.
@@ -62,7 +64,7 @@ Who uses this feature, what problem it solves for them, what success looks like 
 ### 3. Interview
 Every feature goes through this interview. It settles each decision that is the user's to make, so that implementation never needs to ask.
 
-1. **Look before asking.** Find how the product behaves today: the closest existing feature, the code the request touches (Graphify first, then the source), the project facts, and `.project/memory/decisions.md`. The draft worktree may be behind: read what has changed since from `origin/<integration>`, as step 4 says, `decisions.md` included. What these answer is not asked: state it in one line as a fact, with its source, so the user can correct it. A request that goes against a standing decision is a question.
+1. **Look before asking.** Find how the product behaves today: the closest existing feature, the code the request touches (Graphify first, then the source), the project facts, and `.project/memory/decisions.md`. The draft worktree may be behind: read what has changed since from `origin/<integration>`, as step 4 says, `decisions.md` included. What these answer is not asked: state it in one line as a fact, with its source, so the user can correct it. A request that goes against a standing decision is a question. With a roadmap (`"${YADS_PLUGIN_ROOT:-.claude}/scripts/roadmap.sh" status --roadmap chore/roadmap --roadmap origin/<integration>` prints one), state in the same way which item the feature belongs to, for the spec's `roadmap` line. Fitting none is fine: write `none`, and never hold or reshape a feature for it.
 2. **List the open decisions** and which depends on which: what of step 2 is still missing (users, problem, success), who may do it, what is in and out of scope, the rules and limits, what happens to existing data, the sad paths (empty, error, permission denied, concurrency, abuse), what the user sees, constraints (offline, accessibility, performance), deadlines and dependencies. Ask first those that others depend on.
 3. **Slice it thin.** A feature is the smallest change that delivers value, as independent of the others as possible. When the ask holds several results that are each useful alone, recommend separate features, the smallest valuable one first, and ask. Never put unrelated changes in one feature.
 4. **Ask with a recommendation.** Use `AskUserQuestion`: each question stands on its own, names a concrete case, and gives the recommended option first with its reason and what the others cost. Decisions that depend on each other go one at a time; independent ones go together, at most four. A question with no sensible options (a purpose, a number only the user knows) is asked in plain text.
@@ -84,7 +86,7 @@ Resolve every architectural decision that needs user input (for example "DB quer
 
 ### 5. Write the spec
 
-Read `reference/spec-template.md` and create `spec.md` from it in the feature folder of the draft (`.project/features/active/draft-<slug>/`, title `# F? — <title>`; the existing folder and id for a feature that has them): header (`project`, optional `depends`), Goal, Users, User stories, Acceptance criteria, Out of scope (explicit, no wishlist), Decisions (what the interview and step 4 settled), and the Architecture block.
+Read `reference/spec-template.md` and create `spec.md` from it in the feature folder of the draft (`.project/features/active/draft-<slug>/`, title `# F? — <title>`; the existing folder and id for a feature that has them): header (`project`, optional `depends`, `roadmap` when the project has one), Goal, Users, User stories, Acceptance criteria, Out of scope (explicit, no wishlist), Decisions (what the interview and step 4 settled), and the Architecture block.
 
 - **Acceptance criteria** are numbered `AC1`, `AC2`, … (the ids tests and the traceability matrix refer to), in "Given [context], when [action], then [result]" form, with a result a test can assert: numbers and error cases, never a criterion that cannot fail ("works well", "is fast").
 - **Every field is written**, *(none)* where it does not apply, so a skipped field cannot be mistaken for a forgotten one. A spec with a blank Architecture field cannot be approved.
@@ -101,7 +103,7 @@ Follow `reference/registering.md`, *Register*, for each approved spec: take the 
 
 Set `Depends` only when one feature needs another's schema or API: independent ones are built in parallel. Nothing is pushed and no PR is opened: the specs wait on the local spec branch, and each reaches the integration branch with the PR that builds it. Only when the user asks to share them first, run the `pr-manager` skill on the spec branch.
 
-Report the ids, folders and dependencies, the result of the backlog review, the drafts still open, the specs now waiting and the command that builds them (`/yads:implements <ids>`) in a few lines, and end with one line: run `/clear` before the next batch (what was done is in `.project/memory/`).
+Report the ids, folders and dependencies, the result of the backlog review, the drafts still open, the specs now waiting and the command that builds them (`/yads:implements <ids>`) in a few lines. With a roadmap, name each feature's item, and for one with `none` say once that `/yads:milestone add <title>` puts it there; this skill never edits the roadmap. End with one line: run `/clear` before the next batch (what was done is in `.project/memory/`).
 
 ## Docs impact
 

@@ -5,7 +5,7 @@ have it built, tested, reviewed and delivered as a pull request, with the projec
 
 | Plugin | What it adds |
 |---|---|
-| `yads` | 30 skills, 11 agents, a guard on Bash commands and checks after edits (only in repositories set up with `/yads:project-init`), and an optional commit check |
+| `yads` | 31 skills, 11 agents, a guard on Bash commands and checks after edits (only in repositories set up with `/yads:project-init`), and an optional commit check |
 | `call-inspector` (optional) | A side pane with the skills, tools and agents the session used, and how full the context is |
 
 ## Install
@@ -46,14 +46,15 @@ to see what is missing.
 
 - **Skills** hold the steps and rules for one kind of work, and Claude loads the right one from what you ask.
 - **Agents** do contained jobs, such as running tests or reviewing security, and report back.
-- **`.project/`** holds what is specific to your repository: `facts/` (commands, branches, rules), `features/` (backlog
-  and specs) and `memory/` (history, decisions, lessons). Commit it, so that the whole team and every session share it.
+- **`.project/`** holds what is specific to your repository: `facts/` (commands, branches, rules), `features/` (roadmap,
+  backlog and specs) and `memory/` (history, decisions, lessons). Commit it, so that the whole team and every session share it.
 
 ## Use it
 
 | You want to | Type |
 |---|---|
 | Weigh an idea or a problem before deciding | `/yads:refine could users share an invoice with a link?` |
+| Plan the way to go-live, and see how far you are | `/yads:milestone`; then `/yads:milestone status`, or `/yads:milestone add invoices before go-live` |
 | Define a feature | `/yads:feature users can export their invoices` |
 | Build approved features | `/yads:implements F1`, or no id to see what can be built next |
 | Fix a bug | `/yads:debug the total is wrong after a refund` |

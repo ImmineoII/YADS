@@ -6,6 +6,7 @@ Read by `feature` step 5. Create `spec.md` in the feature folder of the draft. A
 # F1 — Title
 - project: a layer or project name from `layers.md`
 - depends: F0 (optional; only when it truly needs another feature's schema/API)
+- roadmap: R4 (the item of `roadmap.md` it belongs to, or `none`; leave the line out when the project has no roadmap)
 
 ## Goal
 One sentence — what this does and why.

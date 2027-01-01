@@ -98,7 +98,7 @@ Use `Write` and `Edit` for every file that is not a byte-for-byte copy (the Bash
 
 1. `.claude/scripts/project-info.sh requirements <setup-root>` must print `0 missing` and no `invalid` line; a `warning` line is repeated in the report. Anything left is either fixed now or explained in the report (a deliberate `none` for something no capability covers, which the check reads as missing, is written as `<key>: none (<reason>)` and counts as present).
 2. Commit: `chore(project): set up .project for the Claude skills` (the history row in `memory/history.md` is this setup's log entry; fill its refs with the branch).
-3. Report: files created and extended; the requirements result; tools installed, declined and the manual steps left (restart for new servers, logins, connectors); open items (privacy, release, docs areas to create); the next step, `/yads:feature` for the first feature. With a docs tool chosen, say that the documentation areas are created on the first `docs` run, or now if the user asks.
+3. Report: files created and extended; the requirements result; tools installed, declined and the manual steps left (restart for new servers, logins, connectors); open items (privacy, release, docs areas to create); the next step, `/yads:feature` for the first feature, or `/yads:milestone` to plan the way to go-live first. With a docs tool chosen, say that the documentation areas are created on the first `docs` run, or now if the user asks.
 
 ## Rules
 

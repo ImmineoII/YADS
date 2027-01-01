@@ -48,6 +48,18 @@ change before they write code. A mistake that comes back is counted, and a check
 A rule is read before the work; a fix for an error is kept by topic in `.project/memory/troubleshooting/` and looked up when
 the error appears. The rules are in `.project/memory/lessons.md`. Both stay in the project: nothing is sent anywhere.
 
+## Milestones
+
+`/yads:milestone` plans the way to go-live and what comes after: it asks what "live" means, compares that with what the
+product does, and proposes milestones with macro features and activities that are not code (contracts, DNS, a restore
+test). The plan is indicative. Add, move or drop items whenever something is discovered; features outside it are fine.
+
+- `/yads:milestone status` shows how far each milestone is, what is blocked and what comes next. Progress is worked out
+  from the backlog: a spec names its item (`- roadmap: R4`), and nobody updates a status by hand.
+- An item is closed only when you confirm it, because more features may be needed.
+
+It is kept in `.project/features/roadmap.md`. Changes gather on the local branch `chore/roadmap` until you deliver them.
+
 ## Skills of the project
 
 When a task needs specialist knowledge that no skill has, such as a payment provider, Claude says so before it builds
